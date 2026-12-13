@@ -18,7 +18,7 @@ export type NavItem = {
 
 export const attendantNav: NavItem[] = [
   { href: "/sell", label: "Sell", icon: ShoppingCart },
-  { href: "/receive", label: "Receive goods", icon: Truck },
+  { href: "/receive", label: "Add stock", icon: Truck },
   { href: "/my-day", label: "My day", icon: Sun },
 ];
 

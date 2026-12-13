@@ -8,15 +8,16 @@ import { formatMoney } from "@/lib/money";
 import { formatStock, isLowStock } from "@/lib/stock";
 
 type Props = {
+  initialLowOnly: boolean;
   products: Product[];
   categories: Category[];
   lowStockDefault: number;
 };
 
-export function StockList({ products, categories, lowStockDefault }: Props) {
+export function StockList({ initialLowOnly, products, categories, lowStockDefault }: Props) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string>("all");
-  const [lowOnly, setLowOnly] = useState(false);
+  const [availability, setAvailability] = useState(initialLowOnly ? "low" : "all");
   const [showHidden, setShowHidden] = useState(false);
 
   const visible = useMemo(() => {
@@ -24,7 +25,8 @@ export function StockList({ products, categories, lowStockDefault }: Props) {
     return products.filter((p) => {
       if (!showHidden && !p.is_active) return false;
       if (categoryId !== "all" && p.category_id !== categoryId) return false;
-      if (lowOnly && !isLowStock(p.stock_units, p.reorder_level, lowStockDefault)) return false;
+      if (availability === "out" && p.stock_units > 0) return false;
+      if (availability === "low" && !isLowStock(p.stock_units, p.reorder_level, lowStockDefault)) return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -33,10 +35,10 @@ export function StockList({ products, categories, lowStockDefault }: Props) {
         p.packs.some((pk) => pk.barcode === q)
       );
     });
-  }, [products, query, categoryId, lowOnly, showHidden, lowStockDefault]);
+  }, [products, query, categoryId, availability, showHidden, lowStockDefault]);
 
   const lowCount = products.filter(
-    (p) => p.is_active && isLowStock(p.stock_units, p.reorder_level, lowStockDefault),
+    (p) => (showHidden || p.is_active) && isLowStock(p.stock_units, p.reorder_level, lowStockDefault),
   ).length;
 
   return (
@@ -67,10 +69,13 @@ export function StockList({ products, categories, lowStockDefault }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex min-h-11 items-center gap-2 font-semibold">
-          <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} className="size-5 accent-brand" />
-          Low stock only ({lowCount})
-        </label>
+        <div role="group" aria-label="Filter by stock level" className="flex flex-wrap gap-2">
+          <Chip active={availability === "all"} onClick={() => setAvailability("all")}>All stock</Chip>
+          <Chip active={availability === "low"} onClick={() => setAvailability("low")}>Low ({lowCount})</Chip>
+          <Chip active={availability === "out"} onClick={() => setAvailability("out")}>
+            Out of stock ({products.filter((p) => (showHidden || p.is_active) && p.stock_units <= 0).length})
+          </Chip>
+        </div>
         <label className="flex min-h-11 items-center gap-2 text-muted">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} className="size-5 accent-brand" />
           Show hidden products
@@ -86,8 +91,8 @@ export function StockList({ products, categories, lowStockDefault }: Props) {
           {visible.map((p) => {
             const low = isLowStock(p.stock_units, p.reorder_level, lowStockDefault);
             return (
-              <li key={p.id}>
-                <Link href={`/owner/stock/${p.id}`} className="flex items-center gap-3 px-3 py-3 hover:bg-bg">
+              <li key={p.id} className="flex flex-wrap items-center">
+                <Link href={`/owner/stock/${p.id}`} className="flex min-w-0 flex-[1_1_17rem] items-center gap-3 px-3 py-3 hover:bg-bg">
                   {p.photo_url ? (
                     // Product photos are small, pre-compressed files from Supabase Storage.
                     // eslint-disable-next-line @next/next/no-img-element
@@ -110,11 +115,16 @@ export function StockList({ products, categories, lowStockDefault }: Props) {
                     <span className="block font-bold text-ink">{formatMoney(p.retail_price)}</span>
                     {low && (
                       <span className="mt-0.5 inline-block rounded-full bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger">
-                        Low stock
+                        {p.stock_units <= 0 ? "Out of stock" : "Low stock"}
                       </span>
                     )}
                   </span>
                 </Link>
+                {p.is_active && (
+                  <Link href={`/receive?product=${p.id}`} aria-label={`Add stock for ${p.name}`} className="mx-3 my-1 flex min-h-11 items-center rounded-control bg-success-bg px-3 text-sm font-bold text-brand">
+                    + Add stock
+                  </Link>
+                )}
               </li>
             );
           })}

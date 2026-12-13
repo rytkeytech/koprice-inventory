@@ -35,7 +35,8 @@ export function StockProblemForm({ products, mode }: { products: Product[]; mode
   function submit() {
     setError(undefined);
     if (!picked) return setError("Choose the product.");
-    if (units <= 0) return setError("Enter how many.");
+    if (!Number.isSafeInteger(Number(qty)) || units <= 0) return setError("Enter a whole quantity of at least one.");
+    if (units > picked.product.stock_units) return setError("This exceeds the available stock. Check the quantity and unit.");
     if (!note.trim()) return setError("Say what happened.");
     startSaving(async () => {
       const r =
@@ -62,7 +63,7 @@ export function StockProblemForm({ products, mode }: { products: Product[]; mode
             </span>
             <span className="text-sm text-muted">In stock: {formatStock(picked.product.stock_units, picked.product.base_unit_name, picked.product.packs)}</span>
           </span>
-          <button type="button" aria-label="Choose another product" onClick={() => setPicked(null)} className="flex size-11 items-center justify-center">
+          <button type="button" aria-label="Choose another product" onClick={() => { setPicked(null); setQty(""); setNote(""); setError(undefined); }} className="flex size-11 items-center justify-center">
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
@@ -99,12 +100,19 @@ export function StockProblemForm({ products, mode }: { products: Product[]; mode
               = {units} {picked.product.base_unit_name}s
             </p>
           )}
+          {Number.isSafeInteger(Number(qty)) && units > 0 && (
+            <p role="status" className="rounded-control bg-warning-bg p-3 text-warning">
+              {units > picked.product.stock_units
+                ? "This exceeds the available stock. Check the quantity and unit."
+                : `${mode === "owner" ? "After removal" : "If approved"}: ${formatStock(picked.product.stock_units - units, picked.product.base_unit_name, picked.product.packs)}`}
+            </p>
+          )}
           <label className="block space-y-1">
             <span className="font-semibold">Details</span>
             <input className={input} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Rat damage in store room" />
           </label>
           <FormAlert error={error} />
-          <button type="button" disabled={saving} onClick={submit} className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-brand text-lg font-bold text-white disabled:opacity-60">
+          <button type="button" disabled={saving || units > picked.product.stock_units} onClick={submit} className="flex h-14 w-full items-center justify-center gap-2 rounded-control bg-brand text-lg font-bold text-white disabled:opacity-60">
             {saving && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
             {mode === "owner" ? "Remove from stock" : "Send to owner"}
           </button>

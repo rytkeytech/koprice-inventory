@@ -115,12 +115,10 @@ export const sections = [
       { p: "When a supplier delivers goods, record them at once so stock is correct." },
       {
         steps: [
-          "Tap Receive goods at the bottom.",
-          "Choose the supplier, or tap + New supplier.",
-          "Tap Take photo of invoice and photograph the supplier's invoice.",
-          "Search or scan each item. Choose the pack or single item and type how many came.",
-          "Add a note if something is damaged or missing.",
-          "Tap Save delivery.",
+          "Tap Add stock at the bottom.",
+          "Search or scan each item. Choose the pack or single item and enter only the quantity delivered.",
+          "Check the new balance. Open Supplier, invoice and note if you have delivery details to record.",
+          "Tap Add stock to save.",
         ],
       },
       {
@@ -227,10 +225,12 @@ export const sections = [
     title: "Owner: Stock",
     who: "Owner",
     blocks: [
+      { h2: "Restock an existing product" },
+      { p: "Tap Add stock beside the product. Choose the unit or pack and enter only what arrived. If you have 5 tins and receive 12, enter 12. Check that the preview shows 17, then tap Add stock. A stock count is only for checking the shelves. Enter the buying cost for each item or tap Use saved cost if it is unchanged. Missing costs go to Approvals. Stock is already added, so do not enter it again." },
       { h2: "Add a product" },
       {
         steps: [
-          "Stock → Add product.",
+          "Stock → New product.",
           "Type the name, choose the category, and the smallest unit you sell (sachet, bottle, tin…).",
           "Type the retail and wholesale price for ONE unit, and from how many the wholesale price applies.",
           "Tap Add a pack if it is also sold as a Bag, Carton or Crate: type how many units are in the pack and its prices.",
@@ -268,7 +268,7 @@ export const sections = [
       { h2: "Load many products from Excel" },
       {
         steps: [
-          "Stock → Import from Excel → Download Excel template.",
+          "Stock → Stock counts, losses and Excel import → Import from Excel → Download Excel template.",
           "Fill in one row per product (the help sheet explains each column).",
           "Choose the file. The app lists any problems with the row number.",
           "Fix the problems in Excel, choose the file again, then tap Import.",
@@ -340,7 +340,7 @@ export const sections = [
           ["When", "Who", "What to do"],
           ["Opening", "Attendant", "Open Koprice and check you are logged in as yourself."],
           ["Every sale", "Attendant", "Record it in the app, even small ones. Type MoMo IDs."],
-          ["Delivery", "Attendant", "Receive goods, with a photo of the invoice."],
+          ["Delivery", "Attendant", "Add stock, with an optional invoice photo."],
           ["Closing", "Attendant", "Count the cash, then Close my day."],
           ["Every day", "Owner", "Look at Home: sales, cash split and Check these today."],
           ["Each visit", "Owner", "Approvals, confirm cash-ups, one spot count."],

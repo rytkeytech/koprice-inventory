@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Camera, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/form";
@@ -203,12 +204,19 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
           <Labeled label="Wholesale price (GH₵) *" htmlFor={`${ids}-wp`}>
             <input id={`${ids}-wp`} className={input} type="number" inputMode="decimal" step="0.01" min="0.01" value={form.wholesale_price} onChange={(e) => set("wholesale_price", e.target.value)} required />
           </Labeled>
+          {isNew && (
+            <button type="button" disabled={!form.retail_price} onClick={() => set("wholesale_price", form.retail_price)} className="col-span-2 min-h-11 text-left font-semibold text-brand disabled:opacity-50">
+              Use retail price for wholesale
+            </button>
+          )}
           <Labeled label="Wholesale from (qty)" htmlFor={`${ids}-mwq`} hint="Below this, retail price is charged.">
             <input id={`${ids}-mwq`} className={input} type="number" inputMode="numeric" min="1" value={form.min_wholesale_qty} onChange={(e) => set("min_wholesale_qty", Number(e.target.value) || 1)} />
           </Labeled>
         </div>
       </Card>
 
+      <details open={form.packs.length > 0}>
+        <summary className="cursor-pointer py-3 font-semibold text-brand">Packs and cartons (optional)</summary>
       <Card title="Packs (sell in bulk)">
         <p className="text-sm text-muted">Add a pack if this item is also sold as a bag, carton, crate or bundle.</p>
         {form.packs.map((pack, i) => (
@@ -259,6 +267,8 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
         </button>
       </Card>
 
+      </details>
+
       <Card title="Cost and stock (only you see this)">
         <div className="grid grid-cols-2 gap-4">
           <Labeled label="Cost price (GH₵)" htmlFor={`${ids}-cost`} hint={costPerUnitValue ? `= ${formatMoney(costPerUnitValue)} per ${unit}` : "What you pay the supplier."}>
@@ -302,8 +312,8 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
           </div>
         ) : (
           <p className="rounded-control bg-bg p-3 text-sm text-muted">
-            Stock: <strong className="text-ink">{formatStock(product.stock_units, product.base_unit_name, product.packs)}</strong>. To change stock,
-            use a stock count or Damaged / expired.
+            Stock: <strong className="text-ink">{formatStock(product.stock_units, product.base_unit_name, product.packs)}</strong>
+            {product.is_active && <Link href={`/receive?product=${product.id}`} className="block py-3 font-semibold text-brand">+ Add stock</Link>}
           </p>
         )}
       </Card>

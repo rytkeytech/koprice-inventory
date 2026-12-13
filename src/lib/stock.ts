@@ -42,3 +42,15 @@ export function isLowStock(units: number, reorderLevel: number, shopDefault: num
   const level = reorderLevel > 0 ? reorderLevel : shopDefault;
   return units <= level;
 }
+
+// A delivery may include both cartons and loose units of the same product.
+export function deliveryTotals<T extends { id: string }>(
+  lines: { option: { product: T; unitsPerPack: number }; qty: number }[],
+) {
+  const totals = new Map<string, { product: T; added: number }>();
+  for (const { option: { product, unitsPerPack }, qty } of lines) {
+    const added = (totals.get(product.id)?.added ?? 0) + qty * unitsPerPack;
+    totals.set(product.id, { product, added });
+  }
+  return [...totals.values()];
+}

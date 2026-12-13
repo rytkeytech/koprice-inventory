@@ -127,6 +127,21 @@ describe("queries and owner deliveries", () => {
     expect(m.unit_cost).toBe("0.2500");
   });
 
+  it("adds an owner's mixed delivery once and leaves missing costs for review", async () => {
+    const before = await stockOf(db, water);
+    await asUser(db, owner);
+    const receipt = await call<{ status: string; delivery_id: string }>(db, "public.record_delivery(null, $1)", [
+      [{ product_id: water, pack_id: bag, qty: 2, cost_per_unit: 0.25 }, { product_id: water, qty: 3 }],
+    ]);
+    expect(receipt.status).toBe("pending_check");
+    expect(await stockOf(db, water)).toBe(before + 63);
+    await asUser(db, owner);
+    const details = await call<Details>(db, "public.delivery_details($1)", [receipt.delivery_id]);
+    const costs = details.items.map((item) => ({ delivery_item_id: item.id, cost_per_unit: 0.25 }));
+    await call(db, "public.confirm_delivery($1, $2, 'confirmed')", [receipt.delivery_id, costs]);
+    expect(await stockOf(db, water)).toBe(before + 63);
+  });
+
   it("the same client reference only adds stock once", async () => {
     const ref = randomUUID();
     const before = await stockOf(db, water);

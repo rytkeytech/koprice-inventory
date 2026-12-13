@@ -25,6 +25,7 @@ export default async function CountsPage() {
           <Plus aria-hidden="true" className="size-5" /> Start a count
         </Link>
       </div>
+        <p className="text-muted">Count items on the shelf to check for differences. For a delivery, <Link className="font-semibold text-brand underline" href="/receive">add stock</Link>.</p>
       <p className="text-muted">
         A spot count checks a few products (do one each visit). A full count checks everything. Attendants can help count;
         they don&apos;t see what the system expects.

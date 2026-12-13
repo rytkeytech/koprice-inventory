@@ -49,6 +49,11 @@ export default async function OwnerHomePage() {
         </Link>
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/receive" className="rounded-control bg-brand p-3 text-center font-semibold text-white hover:bg-brand-dark">+ Add stock</Link>
+        <Link href="/owner/stock/new" className="rounded-control border border-input bg-card p-3 text-center font-semibold text-brand">+ New product</Link>
+      </div>
+
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <div className="flex flex-col justify-center rounded-card bg-brand-dark p-5 text-white shadow-sm sm:p-7">
           <p className="text-white/80">Sales today</p>
@@ -76,7 +81,7 @@ export default async function OwnerHomePage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <Alert href="/owner/approvals" icon={ClipboardCheck} tone={waiting > 0 ? "accent" : "ok"} title={waiting > 0 ? `${waiting} waiting for you` : "Nothing waiting"} note={waiting > 0 ? [d.pending.requests && `${d.pending.requests} requests`, d.pending.deliveries && `${d.pending.deliveries} deliveries`, d.pending.cash_ups && `${d.pending.cash_ups} cash-ups`, d.pending.expenses && `${d.pending.expenses} expenses`].filter(Boolean).join(", ") : "Approvals"} />
           <Alert href="/owner/stock/missing" icon={SearchX} tone={(m?.missing_value ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.missing_value ?? 0)} missing stock`} note="Last 30 days, from stock counts" />
-          <Alert href="/owner/stock" icon={PackageX} tone={d.low_stock > 0 ? "accent" : "ok"} title={`${d.low_stock} low stock`} note="Products to reorder" />
+          <Alert href={d.low_stock ? "/owner/stock?low=1" : "/owner/stock"} icon={PackageX} tone={d.low_stock > 0 ? "accent" : "ok"} title={`${d.low_stock} low stock`} note="Products to reorder" />
           <Alert href="/owner/money/cash-ups" icon={Wallet} tone={(m?.shortages ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.shortages ?? 0)} cash short`} note="Last 30 days" />
         </div>
       </div>

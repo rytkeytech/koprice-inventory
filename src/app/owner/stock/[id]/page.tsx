@@ -55,7 +55,10 @@ export default async function ProductPage({ params }: PageProps<"/owner/stock/[i
 
   return (
     <section className="page-stack">
-      <BackLink href="/owner/stock">Stock</BackLink>
+      <div className="flex items-center justify-between">
+        <BackLink href="/owner/stock">Stock</BackLink>
+        {product.is_active && <Link href={`/receive?product=${id}`} className="rounded-control bg-brand px-4 py-3 font-semibold text-white">+ Add stock</Link>}
+      </div>
 
       <div className="flex items-start gap-4">
         {product.photo_url ? (

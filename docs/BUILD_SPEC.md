@@ -97,7 +97,7 @@ Attendants read products/packs through a view or select policy that excludes not
 | `request_approval(type, payload)` | attendant | Creates approval request. |
 | `decide_approval(id, approve, reason)` | owner | Approves/rejects and executes the held action. |
 | `refund_sale(sale_id, items, reason)` | owner | Returns stock (`refund` movements), adjusts balances. |
-| `record_delivery(supplier_id, items, photo_url)` | attendant/owner | Adds stock + movements, status pending_check (confirmed directly if owner). |
+| `record_delivery(supplier_id, items, photo_url)` | attendant/owner | Adds stock + movements, status pending_check (confirmed directly if owner supplies every cost). |
 | `confirm_delivery(id, costs, status)` | owner | Sets unit costs, updates `product_costs`, marks confirmed/queried. |
 | `record_credit_payment(customer_id, amount, method, txn)` | attendant/owner | Reduces balance, logs. |
 | `submit_cash_up(business_date, method, amount, txn)` | attendant | Computes expected figures, saves. One per attendant per day. |
@@ -117,19 +117,19 @@ Include a DB test checklist proving: attendant cannot select `product_costs`; at
 
 Phone-first (390px wide). Same app adapts to tablet (two columns). Installable as a PWA ("Add to Home Screen") with the Koprice logo icon.
 
-### Attendant (bottom nav: Sell · Receive goods · My day)
+### Attendant (bottom nav: Sell · Add stock · My day)
 1. **Sell**: header with logo + attendant name; search box + camera **Scan** button; **Retail / Wholesale** switch; **Quick sell** buttons (items with `is_quick_sell`); current sale list with − / + qty; big orange **Take payment · GH₵ total** button.
    - Tablet: product tiles grid with category chips on the left; sale panel on the right with customer picker, total and Take payment.
 2. **Payment**: total; method buttons **Cash · MoMo · Credit (pay later) · Split**; cash received → change; MoMo → transaction ID; credit → choose/add customer, shows balance and limit; optional customer WhatsApp number for receipt; **Complete sale**.
 3. **Receipt**: success state, receipt number, **Send on WhatsApp** (wa.me link with text receipt), New sale.
-4. **Receive goods**: supplier picker, **Take photo of invoice**, add items by scan/search with qty (packs or units), note "Prince confirms on next visit", **Save delivery**.
+4. **Add stock**: search or scan products, choose packs or units, enter quantities received, review the projected balance and save. Supplier, invoice photo and note are optional. Owner deliveries are confirmed immediately only when every cost is entered. Otherwise stock is added and costs remain pending. Attendant deliveries go to owner review.
 5. **My day**: my sales total and count; MoMo, credit given; **Cash to hand over**; handover method (Sent by MoMo / Put in shop safe); amount + MoMo txn ID; **Close my day**.
 6. **Request** sheets: discount, credit over limit, refund: reason field, sends to owner.
 
 ### Owner (bottom nav: Home · Stock · Money · Approvals · Reports)
 1. **Home**: today's sales (big), cash/MoMo/credit split, profit; alert cards: approvals waiting, missing stock value, low-stock count; sales by attendant; money owed.
 2. **Approvals**: cards per request with details and Approve/Reject; deliveries with invoice photo and Confirm/Query; cash-ups with Confirm/Short.
-3. **Stock**: product list with search, category filter, stock (packs + loose), low-stock badge; product detail (prices, packs, cost, movements history); add/edit product; **Import from Excel**; **Start spot count / full count**; adjustments.
+3. **Stock**: Add stock for existing items or New product for a first entry. Home and product rows also link directly to Add stock. Keep counts for physical checks. The product list with search, category filter, stock (packs + loose), low-stock badge; product detail (prices, packs, cost, movements history); add/edit product; **Import from Excel**; **Start spot count / full count**; adjustments.
 4. **Missing stock**: expected vs counted (at cost), missing GH₵, list of items short with expected/counted/difference/value, attendants on duty in that period; Share report.
 5. **Money**: Money owed (debtors list with days owed, limit, WhatsApp reminder, record repayment, customer statement); cash-ups history with shortages per attendant; expenses.
 6. **Reports**: Today / This week / This month; sales, profit, stock value at cost, expenses, with comparison to previous period; daily sales chart split retail/wholesale; best sellers; slow movers / dead stock; sales per attendant; credit sales vs paid; **Download Excel**.
