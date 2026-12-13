@@ -173,6 +173,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          parent_id: string | null
           sort_order: number
         }
         Insert: {
@@ -180,6 +181,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          parent_id?: string | null
           sort_order?: number
         }
         Update: {
@@ -187,9 +189,18 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          parent_id?: string | null
           sort_order?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       credit_payments: {
         Row: {

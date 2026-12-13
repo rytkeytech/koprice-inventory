@@ -1,5 +1,8 @@
 "use client";
 
+import { categoryScope } from "@/lib/category-tree";
+import { CategoryPicker } from "@/components/CategoryPicker";
+
 import Link from "@/components/shell/ActionLink";
 import { ImageOff, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -16,7 +19,8 @@ type Props = {
 
 export function StockList({ initialLowOnly, products, categories, lowStockDefault }: Props) {
   const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState<string>("all");
+  const [categoryId, setCategoryId] = useState("");
+  const scope = useMemo(() => categoryScope(categories, categoryId), [categories, categoryId]);
   const [availability, setAvailability] = useState(initialLowOnly ? "low" : "all");
   const [showHidden, setShowHidden] = useState(false);
 
@@ -24,7 +28,7 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
       if (!showHidden && !p.is_active) return false;
-      if (categoryId !== "all" && p.category_id !== categoryId) return false;
+      if (scope && !scope.has(p.category_id ?? "")) return false;
       if (availability === "out" && p.stock_units > 0) return false;
       if (availability === "low" && !isLowStock(p.stock_units, p.reorder_level, lowStockDefault)) return false;
       if (!q) return true;
@@ -35,7 +39,7 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
         p.packs.some((pk) => pk.barcode === q)
       );
     });
-  }, [products, query, categoryId, availability, showHidden, lowStockDefault]);
+  }, [products, query, scope, availability, showHidden, lowStockDefault]);
 
   const lowCount = products.filter(
     (p) => (showHidden || p.is_active) && isLowStock(p.stock_units, p.reorder_level, lowStockDefault),
@@ -55,18 +59,7 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
         />
       </label>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Filter by category">
-        <Chip active={categoryId === "all"} onClick={() => setCategoryId("all")}>
-          All
-        </Chip>
-        {categories
-          .filter((c) => c.is_active)
-          .map((c) => (
-            <Chip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)}>
-              {c.name}
-            </Chip>
-          ))}
-      </div>
+      <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} filter />
 
       <div className="flex flex-wrap gap-4 text-sm">
         <div role="group" aria-label="Filter by stock level" className="flex flex-wrap gap-2">

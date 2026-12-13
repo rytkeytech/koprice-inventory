@@ -90,7 +90,11 @@ export function ImportClient({ categories }: { categories: string[] }) {
           >
             <Download aria-hidden="true" className="size-5" /> Download Excel template
           </a>
-          <p className="text-sm text-muted">The &quot;help&quot; sheet explains every column. Categories must match: {categories.join(", ")}.</p>
+          <details className="text-sm text-muted">
+            <summary className="cursor-pointer font-semibold">Accepted categories and subcategories</summary>
+            <p className="mt-2">In the category column, enter one name from this list. For example, use Water for a specific item or Beverages for the whole group.</p>
+            <p className="mt-2">{categories.join(", ")}</p>
+          </details>
         </li>
         <li className="space-y-2">
           <p className="font-semibold">2. Choose the filled-in file</p>

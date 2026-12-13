@@ -12,6 +12,7 @@ function friendly(message: string) {
 }
 
 export async function addCategory(_prev: CategoryState, formData: FormData): Promise<CategoryState> {
+  const parent_id = String(formData.get("parent_id") ?? "") || null;
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return { error: "Type a category name." };
   const supabase = await createClient();
@@ -21,7 +22,7 @@ export async function addCategory(_prev: CategoryState, formData: FormData): Pro
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const { error } = await supabase.from("categories").insert({ name, sort_order: (last?.sort_order ?? 0) + 10 });
+  const { error } = await supabase.from("categories").insert({ name, parent_id, sort_order: (last?.sort_order ?? 0) + 10 });
   if (error) return { error: friendly(error.message) };
   refresh();
   return { done: `Added "${name}".` };

@@ -1,5 +1,8 @@
 "use client";
 
+import { categoryScope } from "@/lib/category-tree";
+import { CategoryPicker } from "@/components/CategoryPicker";
+
 import { ImageOff, Minus, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
@@ -34,7 +37,8 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
   const [mode, setMode] = useState<PriceMode>("retail");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState("all");
+  const [categoryId, setCategoryId] = useState("");
+  const scope = useMemo(() => categoryScope(categories, categoryId), [categories, categoryId]);
   const [scanning, setScanning] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [step, setStep] = useState<"cart" | "payment" | "receipt">("cart");
@@ -105,7 +109,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
   }, [products, q]);
   const quickSell = useMemo(() => options.filter((o) => o.quickSell && o.product.stock_units >= o.unitsPerPack), [options]);
   const browse = useSyncExternalStore(subscribeTablet, isTablet, serverSnapshot);
-  const tiles = useMemo(() => !browse ? [] : categoryId === "all" ? products : products.filter((p) => p.category_id === categoryId), [browse, categoryId, products]);
+  const tiles = useMemo(() => !browse ? [] : scope ? products.filter((p) => scope.has(p.category_id ?? "")) : products, [browse, scope, products]);
 
   const newSale = () => {
     setCart([]);
@@ -258,19 +262,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
 
             {/* Tablet: browse all products by category. */}
             {browse && <div className="space-y-3">
-              <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
-                {[{ id: "all", name: "All" }, ...categories.filter((c) => c.is_active)].map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={categoryId === c.id}
-                    onClick={() => setCategoryId(c.id)}
-                    className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap ${categoryId === c.id ? "bg-brand text-white" : "border border-input bg-card"}`}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-              </div>
+              <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} filter />
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {tiles.map((p) => (
                   <button

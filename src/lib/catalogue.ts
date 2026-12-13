@@ -32,7 +32,7 @@ export type Product = {
   packs: Pack[];
 };
 
-export type Category = { id: string; name: string; sort_order: number; is_active: boolean };
+export type Category = { id: string; parent_id: string | null; name: string; sort_order: number; is_active: boolean };
 
 const PRODUCT_COLUMNS =
   "id, name, category_id, brand, base_unit_name, barcode, retail_price, wholesale_price, min_wholesale_qty, stock_units, reorder_level, is_quick_sell, photo_url, is_active, product_packs(id, name, units_per_pack, barcode, retail_price, wholesale_price, min_wholesale_qty, is_quick_sell, is_active)";
@@ -77,11 +77,13 @@ export async function getProduct(id: string) {
 
 export async function getCategories(options: { activeOnly?: boolean } = {}) {
   const supabase = await createClient();
-  let query = supabase.from("categories").select("id, name, sort_order, is_active").order("sort_order").order("name");
+  let query = supabase.from("categories").select("id, parent_id, name, sort_order, is_active").order("sort_order").order("name");
   if (options.activeOnly) query = query.eq("is_active", true);
   const { data, error } = await query;
   if (error) throw new Error(`Could not load categories: ${error.message}`);
-  return data as Category[];
+  if (!options.activeOnly) return data;
+  const visible = new Set(data.map((c) => c.id));
+  return data.filter((c) => !c.parent_id || visible.has(c.parent_id));
 }
 
 /** Cost per base unit by product id. Owner only (RLS returns nothing for others). */

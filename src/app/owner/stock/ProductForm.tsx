@@ -1,5 +1,7 @@
 "use client";
 
+import { CategoryPicker } from "@/components/CategoryPicker";
+
 import Link from "next/link";
 import { Camera, ImagePlus, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
@@ -169,19 +171,8 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
         <Labeled label="Name *" htmlFor={`${ids}-name`}>
           <input id={`${ids}-name`} className={input} value={form.name} onChange={(e) => set("name", e.target.value)} required />
         </Labeled>
+        <CategoryPicker categories={categories} value={form.category_id} onChange={(id) => set("category_id", id)} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Labeled label="Category" htmlFor={`${ids}-cat`}>
-            <select id={`${ids}-cat`} className={input} value={form.category_id} onChange={(e) => set("category_id", e.target.value)}>
-              <option value="">No category</option>
-              {categories
-                .filter((c) => c.is_active || c.id === form.category_id)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
-          </Labeled>
           <Labeled label="Brand" htmlFor={`${ids}-brand`}>
             <input id={`${ids}-brand`} className={input} value={form.brand} onChange={(e) => set("brand", e.target.value)} />
           </Labeled>

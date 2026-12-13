@@ -7,6 +7,9 @@ import type { Category } from "@/lib/catalogue";
 import { addCategory, updateCategory, type CategoryState } from "./actions";
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
+  const [parentId, setParentId] = useState("");
+  const roots = categories.filter((c) => !c.parent_id);
+  const siblings = categories.filter((c) => (c.parent_id ?? "") === parentId);
   const [addState, addAction] = useActionState<CategoryState, FormData>(addCategory, {});
   const [rowState, setRowState] = useState<CategoryState>({});
   const [pending, startTransition] = useTransition();
@@ -16,8 +19,8 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
 
   // Move a category up/down by swapping sort order with its neighbour.
   const move = (index: number, direction: -1 | 1) => {
-    const a = categories[index];
-    const b = categories[index + direction];
+    const a = siblings[index];
+    const b = siblings[index + direction];
     if (!a || !b) return;
     startTransition(async () => {
       const first = await updateCategory(a.id, { sort_order: b.sort_order });
@@ -28,24 +31,34 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
 
   return (
     <div className="space-y-4">
-      <form action={addAction} className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
+      <label className="block space-y-2 font-semibold">
+        <span>Manage categories</span>
+        <select className="h-12 w-full rounded-control border border-input bg-card px-3" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+          <option value="">Main categories</option>
+          {roots.map((c) => (
+            <option key={c.id} value={c.id}>{c.name} ({categories.filter((item) => item.parent_id === c.id).length}){c.is_active ? "" : " - hidden"}</option>
+          ))}
+        </select>
+      </label>
+      <form key={parentId} action={addAction} className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
+        <input type="hidden" name="parent_id" value={parentId} />
         <label htmlFor="new-category" className="block font-semibold">
-          New category
+          {parentId ? "New subcategory" : "New main category"}
         </label>
-        <input id="new-category" name="name" className="h-12 w-full rounded-control border border-input px-3 text-base" placeholder="e.g. Baby Care" />
+        <input id="new-category" name="name" className="h-12 w-full rounded-control border border-input px-3 text-base" placeholder={parentId ? "e.g. Yoghurt" : "e.g. Pet Care"} />
         <FormAlert error={addState.error} message={addState.done} />
-        <SubmitButton pendingText="Adding…">Add category</SubmitButton>
+        <SubmitButton pendingText="Adding…">{parentId ? "Add subcategory" : "Add category"}</SubmitButton>
       </form>
 
       <FormAlert error={rowState.error} />
 
       <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card" aria-busy={pending}>
-        {categories.map((c, i) => (
+        {siblings.map((c, i) => (
           <CategoryRow
             key={c.id}
             category={c}
             first={i === 0}
-            last={i === categories.length - 1}
+            last={i === siblings.length - 1}
             disabled={pending}
             onRename={(name) => run(c.id, { name })}
             onToggle={() => run(c.id, { is_active: !c.is_active })}

@@ -12,7 +12,7 @@ export default async function CategoriesPage() {
       <BackLink href="/owner/settings">Settings</BackLink>
       <h1 className="page-title">Categories</h1>
       <p className="text-muted">
-        Groups for the Stock list and Sell screen. Hidden categories stay on old products but aren&apos;t offered for new ones.
+        Choose a main category below to manage its subcategories. Hiding a group hides its choices for new products. Existing products keep their assignments.
       </p>
       <CategoryManager categories={categories} />
     </section>

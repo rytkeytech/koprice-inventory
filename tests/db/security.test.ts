@@ -72,10 +72,12 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("migrations and starting data", () => {
-  it("creates the single shop settings row and 10 categories", async () => {
+  it("creates the single shop settings row and groups starter categories without losing legacy labels", async () => {
     await asAdmin(db);
     expect(await rows("select * from public.shop_settings")).toHaveLength(1);
-    expect(await rows("select * from public.categories")).toHaveLength(10);
+    expect(await rows("select id from public.categories where parent_id is null")).toHaveLength(15);
+    expect(await rows("select id from public.categories where parent_id is not null")).toHaveLength(47);
+    expect(await rows("select c.id from public.categories c join public.categories p on p.id=c.parent_id where c.name='Water' and p.name='Beverages'")).toHaveLength(1);
   });
 
   it("enables RLS on every public table", async () => {
