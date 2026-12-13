@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/form";
 import type { Category, Product } from "@/lib/catalogue";
@@ -73,6 +73,7 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
   const [openingLoose, setOpeningLoose] = useState(0);
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
+  const [photoError, setPhotoError] = useState<string>();
   const [uploading, setUploading] = useState(false);
   const ids = useId();
 
@@ -86,9 +87,16 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
   const openingUnits = openingPacks * (firstPack?.units_per_pack ?? 0) + openingLoose;
   const costPerUnitValue = costInput.trim() === "" ? "" : String(Number(costInput) / costPer);
 
+  function pickPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    // Allow choosing the same picture again after a failed upload.
+    event.currentTarget.value = "";
+    void onPhoto(file);
+  }
+
   async function onPhoto(file: File | undefined) {
     if (!file) return;
-    setError(undefined);
+    setPhotoError(undefined);
     setUploading(true);
     try {
       const blob = await compressImage(file);
@@ -99,8 +107,10 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
         .upload(path, blob, { contentType: blob.type, upsert: false });
       if (uploadError) throw uploadError;
       set("photo_url", supabase.storage.from("product-photos").getPublicUrl(path).data.publicUrl);
-    } catch {
-      setError("Could not upload the photo. Check your internet and try again.");
+    } catch (error) {
+      setPhotoError(error instanceof DOMException && error.name === "InvalidStateError"
+        ? "This picture could not be opened. Try a JPEG or PNG photo."
+        : "Could not upload the photo. Check your internet and try again.");
     } finally {
       setUploading(false);
     }
@@ -125,30 +135,36 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
         <div className="flex items-center gap-4">
           {form.photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={form.photo_url} alt="Product photo" className="size-20 rounded-control object-cover" />
+            <img src={form.photo_url} alt="Product photo" className="size-20 shrink-0 rounded-control object-cover" />
           ) : (
-            <span className="flex size-20 items-center justify-center rounded-control bg-bg text-muted">
+            <span className="flex size-20 shrink-0 items-center justify-center rounded-control bg-bg text-muted">
               <Camera aria-hidden="true" className="size-7" />
             </span>
           )}
-          <label className="flex h-12 cursor-pointer items-center gap-2 rounded-control border border-input px-4 font-semibold">
-            {uploading ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : <Camera aria-hidden="true" className="size-5" />}
-            {form.photo_url ? "Change photo" : "Add photo"}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="sr-only"
-              disabled={uploading}
-              onChange={(e) => onPhoto(e.target.files?.[0])}
-            />
-          </label>
-          {form.photo_url && (
-            <button type="button" onClick={() => set("photo_url", "")} className="text-sm font-semibold text-danger">
-              Remove
-            </button>
-          )}
+          <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+            <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-brand px-3 text-sm font-semibold text-white focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
+              <ImagePlus aria-hidden="true" className="size-5" />
+              Choose photo
+              <input type="file" accept="image/*" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
+            </label>
+            <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-input px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand">
+              <Camera aria-hidden="true" className="size-5" />
+              Take photo
+              <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
+            </label>
+            {form.photo_url && (
+              <button type="button" disabled={uploading || saving} onClick={() => set("photo_url", "")} className="min-h-11 px-2 text-sm font-semibold text-danger">
+                Remove
+              </button>
+            )}
+          </div>
         </div>
+        {uploading && (
+          <p role="status" className="flex items-center gap-2 text-sm text-muted">
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> Uploading photo...
+          </p>
+        )}
+        <FormAlert error={photoError} />
 
         <Labeled label="Name *" htmlFor={`${ids}-name`}>
           <input id={`${ids}-name`} className={input} value={form.name} onChange={(e) => set("name", e.target.value)} required />
