@@ -11,7 +11,7 @@ export const sections = [
     blocks: [
       { h2: "What Koprice does" },
       {
-        p: "Koprice records every sale, every delivery and every cedi that comes into the shop. The owner can see it all from a phone, even when away from the shop. Attendants sell on the shop phones; the app works out prices, change and stock by itself.",
+        p: "Koprice tracks sales, deliveries and money received. Sign in while connected and open Sell before your shift. If the internet goes down, you can keep taking cash. The owner sees those sales once they sync.",
       },
       { h2: "Put Koprice on the phone" },
       {
@@ -71,8 +71,8 @@ export const sections = [
         ],
       },
       { steps: ["Check the total.", "Tap Complete sale.", "Give the change shown on the screen."] },
-      { warn: "Always type the real MoMo transaction ID. The owner checks MoMo IDs against the MoMo account." },
-      { h2: "Receipt" },
+      { warn: "Use the MoMo ID from the payment message once. If Koprice flags a duplicate, check the sale and credit repayments before trying again." },
+      { h2: "Online receipt" },
       {
         p: "After the sale you see the receipt number. To send the receipt, type the customer's WhatsApp number and tap Send on WhatsApp. Tap New sale for the next customer.",
       },
@@ -87,6 +87,29 @@ export const sections = [
       {
         p: "If the app says Not enough stock, the system thinks the shop does not have that many. Count the shelf. If the stock is really there, tell the owner so the stock can be corrected.",
       },
+    ],
+  },
+  {
+    title: "Selling without internet",
+    who: "Attendants and owner",
+    blocks: [
+      { p: "Sign in and open Sell while online. Keep that tab open. Sell cannot load from scratch offline." },
+      { h2: "Take a cash payment" },
+      { steps: [
+        "Add the items and tap Take payment. Choose Cash and enter the amount received. MoMo, split payments, credit and discounts need internet.",
+        "If the connection is weak but the phone still appears online, tick “Save on this device and sync later”.",
+        "Tap Save cash sale on device once. Wait for “Cash sale saved on this device” and check the change before handing over the goods.",
+        "Keep the local reference until you have a receipt number. Tap New sale to serve the next customer.",
+      ] },
+      { tip: "For a GH₵ 32 sale paid with GH₵ 50, give GH₵ 18 change. The pending total rises by GH₵ 32. Other tills cannot see this sale yet, so check with them before selling the last item." },
+      { h2: "Reconnect before closing the day" },
+      { steps: [
+        "Reconnect before midnight in Ghana. Keep Sell open or reopen it in the same browser. Koprice retries automatically. Tap Sync now to retry immediately.",
+        "Check that no sales are pending on any phone you used. Open My day and check the receipts and cash total before handing over money.",
+      ] },
+      { warn: "Pending sales live only in this browser. Avoid private browsing and never clear site data while a sale is pending. Keep a paper record during long outages." },
+      { h2: "If you see Needs review" },
+      { p: "Never ring up a pending sale again. Show the owner the local reference, items and cash received. Check for a receipt first. Only remove the local copy after the owner has checked cash and stock and recorded any correction." },
     ],
   },
   {
@@ -118,7 +141,8 @@ export const sections = [
           "Tap Add stock at the bottom.",
           "Search or scan each item. Choose the pack or single item and enter only the quantity delivered.",
           "Check the new balance. Open Supplier, invoice and note if you have delivery details to record.",
-          "Tap Add stock to save.",
+          "Under Invoice photo, tap Photos for an existing picture or Camera to take one. Wait for the preview.",
+          "Tap Add stock to save. If the connection drops, retry on the same form with the same quantities.",
         ],
       },
       {
@@ -137,15 +161,15 @@ export const sections = [
       { h2: "Close your day (every evening)" },
       {
         steps: [
-          "Tap My day.",
-          "Count the cash you have.",
+          "Open Sell on every device you used. Sync all pending sales and resolve any that need review.",
+          "Tap My day. Check receipts, then count the cash you have.",
           "Choose Put in shop safe or Sent by MoMo (type the MoMo ID).",
           "Type the amount you are handing over.",
           "If it is different from Cash to hand over, write why in the note.",
           "Tap Close my day, then Yes, close my day.",
         ],
       },
-      { rule: "You can only close each day once. Check the amount before you confirm." },
+      { rule: "Close once per day. Koprice can only check pending sales in this browser. Ask the owner to review outstanding approvals before you close." },
       { h2: "Other things on My day" },
       {
         bullets: [
@@ -218,7 +242,10 @@ export const sections = [
           "Expenses to confirm: confirm or reject money staff spent for the shop.",
         ],
       },
-      { tip: "Typing the cost when you confirm a delivery keeps profit and missing-stock values correct." },
+      { tip: "Enter the cost on each invoice. Confirming an older delivery preserves newer buying costs." },
+      { h2: "Refunds" },
+      { p: "For today’s open day, choose Original till / MoMo if returning money from the original payments. Koprice deducts those amounts from the handover. Choose Owner funds for previous or closed days. Any credit already repaid also comes from owner funds." },
+      { warn: "Return the cash or send the MoMo yourself. Koprice records the refund but does not transfer money." },
     ],
   },
   {
@@ -235,6 +262,7 @@ export const sections = [
           "Type the retail and wholesale price for ONE unit, and from how many the wholesale price applies.",
           "Tap Add a pack if it is also sold as a Bag, Carton or Crate: type how many units are in the pack and its prices.",
           "Type the cost price (for one unit or one pack) and how much stock you have now.",
+          "For a product picture, tap Photos to choose an image or Camera to take one.",
           "Tap Save product.",
         ],
       },
@@ -274,10 +302,11 @@ export const sections = [
           "Fix the problems in Excel, choose the file again, then tap Import.",
         ],
       },
-      { h2: "Stock counts and missing stock" },
+      { h2: "Stock counts and missing stock", keepSpace: 220 },
       {
         bullets: [
           "Stock counts → Start a count: choose Spot count (a few products, good on every visit) or Full count.",
+          "A product can only be in one open count at a time. Finish the existing count before starting another for that product.",
           "When counting is done, tap Finish and correct stock, or Finish, just record.",
           "Missing stock shows what went missing, valued at cost price, and which attendants were on duty.",
           "Damaged / expired removes spoilt or missing stock, with a note.",
@@ -338,10 +367,10 @@ export const sections = [
       {
         table: [
           ["When", "Who", "What to do"],
-          ["Opening", "Attendant", "Open Koprice and check you are logged in as yourself."],
+          ["Opening", "Attendant", "Sign in as yourself and open Sell while online."],
           ["Every sale", "Attendant", "Record it in the app, even small ones. Type MoMo IDs."],
           ["Delivery", "Attendant", "Add stock, with an optional invoice photo."],
-          ["Closing", "Attendant", "Count the cash, then Close my day."],
+          ["Closing", "Attendant", "Sync every phone, check My day, then count cash and close."],
           ["Every day", "Owner", "Look at Home: sales, cash split and Check these today."],
           ["Each visit", "Owner", "Approvals, confirm cash-ups, one spot count."],
           ["Each month", "Owner", "Reports for the month, then Download Excel."],
@@ -354,7 +383,11 @@ export const sections = [
     who: "Everyone",
     blocks: [
       { h2: "There is no internet" },
-      { p: "Koprice needs internet to sell. Check mobile data or Wi-Fi. If a sale was not saved, write it down and enter it when the internet is back." },
+      { p: "If Sell is open, follow Selling without internet. If the screen cannot load, keep a paper record. Before entering a paper sale, check pending sales and My day to avoid recording it twice." },
+      { h2: "An offline sale will not sync" },
+      { p: "Reconnect on the same phone, browser and cashier account. Tap Sync now. A changed price or pack, low stock or a closed day may need the owner’s help. Keep the local copy until the owner resolves it." },
+      { h2: "A payment has no confirmation" },
+      { p: "Stay on the payment screen and retry with the same items and payment. If you left the screen, check pending sales and receipts before doing anything else. Ask the owner if you are unsure." },
       { h2: "I entered a sale wrongly" },
       { p: "Open it from My day and tap Ask to cancel sale with the reason. The owner cancels it. Never sell again to cover it up." },
       { h2: "The screen says Waiting for owner approval" },

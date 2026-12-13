@@ -228,6 +228,7 @@ sections.forEach((section, i) => {
   doc.y = chipY + 34;
 
   for (const block of section.blocks) {
+    if (block.keepSpace) ensure(block.keepSpace);
     if (block.h2) h2(block.h2);
     else if (block.p) paragraph(block.p);
     else if (block.steps) steps(block.steps);
