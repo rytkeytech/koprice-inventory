@@ -1,10 +1,10 @@
 "use client";
 
 import { ReasonActions } from "@/components/ReasonAction";
-import { decideRequest, requestApproval, reverseSale } from "@/lib/actions/approvals";
+import { decideRequest, requestApproval, reverseSale, settleRefund } from "@/lib/actions/approvals";
 
 /** Owner: approve or reject a request. */
-export function RequestDecision({ requestId, approveExplain }: { requestId: string; approveExplain: string }) {
+export function RequestDecision({ requestId, approveExplain, refund }: { refund: boolean; requestId: string; approveExplain: string }) {
   return (
     <ReasonActions
       reasonLabel="Note"
@@ -14,7 +14,8 @@ export function RequestDecision({ requestId, approveExplain }: { requestId: stri
           confirmLabel: "Yes, approve",
           tone: "primary",
           explain: approveExplain,
-          run: (reason) => decideRequest(requestId, true, reason),
+          refund,
+          run: (reason, source) => refund ? settleRefund(requestId, true, source, reason) : decideRequest(requestId, true, reason),
         },
         {
           label: "Reject",
@@ -40,7 +41,8 @@ export function OwnerSaleActions({ saleId }: { saleId: string }) {
           tone: "secondary",
           explain: "The goods came back: stock is returned and any credit is taken off the customer's balance.",
           reasonRequired: true,
-          run: (reason) => reverseSale(saleId, "refund", reason),
+          refund: true,
+          run: (reason, source) => settleRefund(saleId, false, source, reason),
         },
         {
           label: "Cancel sale",
@@ -48,7 +50,7 @@ export function OwnerSaleActions({ saleId }: { saleId: string }) {
           tone: "danger",
           explain: "The sale was a mistake: it is cancelled, stock is returned and credit is reversed. The record is kept.",
           reasonRequired: true,
-          run: (reason) => reverseSale(saleId, "void", reason),
+          run: (reason) => reverseSale(saleId, reason),
         },
       ]}
     />

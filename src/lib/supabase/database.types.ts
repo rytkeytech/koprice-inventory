@@ -509,6 +509,7 @@ export type Database = {
         Row: {
           cost_per_unit: number
           created_at: string
+          delivery_received_at: string | null
           product_id: string
           updated_at: string
           updated_by: string | null
@@ -516,6 +517,7 @@ export type Database = {
         Insert: {
           cost_per_unit: number
           created_at?: string
+          delivery_received_at?: string | null
           product_id: string
           updated_at?: string
           updated_by?: string | null
@@ -523,6 +525,7 @@ export type Database = {
         Update: {
           cost_per_unit?: number
           created_at?: string
+          delivery_received_at?: string | null
           product_id?: string
           updated_at?: string
           updated_by?: string | null
@@ -828,6 +831,9 @@ export type Database = {
           receipt_no: string
           reverse_reason: string | null
           reversed_at: string | null
+          refund_cash: number
+          refund_momo: number
+          refund_source: string | null
           reversed_by: string | null
           status: string
           subtotal: number
@@ -853,6 +859,9 @@ export type Database = {
           receipt_no?: string
           reverse_reason?: string | null
           reversed_at?: string | null
+          refund_cash?: number
+          refund_momo?: number
+          refund_source?: string | null
           reversed_by?: string | null
           status?: string
           subtotal: number
@@ -878,6 +887,9 @@ export type Database = {
           receipt_no?: string
           reverse_reason?: string | null
           reversed_at?: string | null
+          refund_cash?: number
+          refund_momo?: number
+          refund_source?: string | null
           reversed_by?: string | null
           status?: string
           subtotal?: number
@@ -1268,6 +1280,10 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
+      settle_refund: {
+        Args: { p_id: string; p_request: boolean; p_source: string; p_reason: string }
+        Returns: Json
+      }
       my_day_closed: { Args: never; Returns: boolean }
       my_day: { Args: { p_date?: string }; Returns: Json }
       owner_dashboard: { Args: { p_from: string; p_to: string }; Returns: Json }
@@ -1275,6 +1291,17 @@ export type Database = {
         Args: {
           p_amount: number
           p_customer_id: string
+          p_method: string
+          p_momo_txn_id?: string
+          p_note?: string
+        }
+        Returns: Json
+      }
+      record_credit_payment_once: {
+        Args: {
+          p_client_ref: string
+          p_customer_id: string
+          p_amount: number
           p_method: string
           p_momo_txn_id?: string
           p_note?: string

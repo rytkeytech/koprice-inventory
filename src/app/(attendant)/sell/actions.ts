@@ -18,6 +18,7 @@ export type SaleResult = { ok: true; receipt: Receipt } | { ok: false; error: st
 
 // Database messages that are already plain English and safe to show.
 const SHOWABLE = [
+  /This MoMo transaction ID.*/,
   /Your day is closed.*/,
   /Not enough stock for .*/,
   /Not enough cash: .*/,

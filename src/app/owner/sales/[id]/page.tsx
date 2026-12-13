@@ -1,3 +1,4 @@
+import { RefundBreakdown } from "@/components/RefundBreakdown";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { OwnerSaleActions } from "@/components/ApprovalButtons";
@@ -26,6 +27,7 @@ export default async function OwnerSalePage({ params }: PageProps<"/owner/sales/
     <section className="mx-auto max-w-2xl page-stack">
       <BackLink href="/owner/reports">Reports</BackLink>
       <SaleSummary receipt={receipt} />
+      {receipt.status === "refunded" && <RefundBreakdown saleId={receipt.sale_id} />}
 
       {receipt.status === "completed" && (
         <p className="rounded-card border border-line bg-card p-4 sm:p-6">

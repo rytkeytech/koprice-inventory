@@ -10,6 +10,7 @@ export type PaymentResult =
 
 /** Customer pays back credit. Works for attendants and the owner. */
 export async function recordCreditPayment(input: {
+  clientRef: string;
   customerId: string;
   amount: number;
   method: "cash" | "momo";
@@ -20,7 +21,8 @@ export async function recordCreditPayment(input: {
   if (!(input.amount > 0)) return { ok: false, error: "Enter the amount paid." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("record_credit_payment", {
+  const { data, error } = await supabase.rpc("record_credit_payment_once", {
+    p_client_ref: input.clientRef,
     p_customer_id: input.customerId,
     p_amount: input.amount,
     p_method: input.method,
@@ -28,7 +30,7 @@ export async function recordCreditPayment(input: {
     p_note: input.note || undefined,
   });
   if (error) {
-    const known = error.message.match(/(Your day is closed.*|.* only owes GH₵ [\d.]+|Enter the MoMo transaction ID|Enter the amount paid)/);
+    const known = error.message.match(/(This MoMo transaction ID.*|Payment already recorded.*|Your day is closed.*|.* only owes GH₵ [\d.]+|Enter the MoMo transaction ID|Enter the amount paid)/);
     return { ok: false, error: known?.[0] ?? "Could not save the payment. Please try again." };
   }
   refresh();

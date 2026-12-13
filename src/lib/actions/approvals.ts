@@ -1,5 +1,6 @@
 "use server";
 
+import { formatMoney } from "@/lib/money";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,10 +27,26 @@ export async function decideRequest(requestId: string, approve: boolean, reason:
   return { ok: true, message: r.money_returned ? `Give back GH₵ ${Number(r.money_returned).toFixed(2)} to the customer.` : undefined };
 }
 
-export async function reverseSale(saleId: string, kind: "refund" | "void", reason: string): Promise<Result> {
+export async function settleRefund(id: string, request: boolean, source: string, reason: string): Promise<Result> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("settle_refund", {
+    p_id: id, p_request: request, p_source: source, p_reason: reason.trim(),
+  });
+  if (error) return { ok: false, error: friendly(error.message, "Could not refund this sale.") };
+  refresh();
+  const r = data as { refund_cash: number; refund_momo: number; refund_external: number; credit_reversed: number };
+  const parts = [];
+  if (r.refund_cash > 0) parts.push(`Return ${formatMoney(r.refund_cash)} from the original till.`);
+  if (r.refund_momo > 0) parts.push(`Send ${formatMoney(r.refund_momo)} back by MoMo.`);
+  if (r.refund_external > 0) parts.push(`Pay ${formatMoney(r.refund_external)} from owner funds.`);
+  if (r.credit_reversed > 0) parts.push(`Credit reduced by ${formatMoney(r.credit_reversed)}.`);
+  return { ok: true, message: parts.join(" ") };
+}
+
+export async function reverseSale(saleId: string, reason: string): Promise<Result> {
   if (!reason.trim()) return { ok: false, error: "Give a reason." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc(kind === "refund" ? "refund_sale" : "void_sale", {
+  const { data, error } = await supabase.rpc("void_sale", {
     p_sale_id: saleId,
     p_reason: reason.trim(),
   });

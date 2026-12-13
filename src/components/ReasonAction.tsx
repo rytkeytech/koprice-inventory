@@ -11,7 +11,8 @@ type Action = {
   /** Explains what will happen, shown before confirming. */
   explain?: string;
   reasonRequired?: boolean;
-  run: (reason: string) => Promise<{ ok: true; message?: string } | { ok: false; error: string }>;
+  refund?: boolean;
+  run: (reason: string, source: string) => Promise<{ ok: true; message?: string } | { ok: false; error: string }>;
 };
 
 const tones = {
@@ -23,6 +24,7 @@ const tones = {
 /** A row of buttons; each asks for a reason and a second tap before running. */
 export function ReasonActions({ actions, reasonLabel = "Reason" }: { actions: Action[]; reasonLabel?: string }) {
   const [active, setActive] = useState<Action | null>(null);
+  const [source, setSource] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
@@ -46,6 +48,17 @@ export function ReasonActions({ actions, reasonLabel = "Reason" }: { actions: Ac
 
   return (
     <div className="space-y-3 rounded-control border border-line bg-bg p-3">
+      {active.refund && (
+        <label className="block space-y-2">
+          <span className="font-semibold">Where will the money come from?</span>
+          <select className="h-12 w-full rounded-control border border-input bg-card px-2" value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="">Choose refund source</option>
+            <option value="original">Original till / MoMo (open day)</option>
+            <option value="external">Owner funds (outside the till)</option>
+          </select>
+          <span className="block text-sm text-muted">Original payments reduce today&apos;s handover by the cash and MoMo returned. Use owner funds for previous or closed days. Any repaid credit also comes from owner funds. You must send the money yourself.</span>
+        </label>
+      )}
       {active.explain && <p>{active.explain}</p>}
       <label className="block space-y-1">
         <span className="font-semibold">
@@ -60,6 +73,7 @@ export function ReasonActions({ actions, reasonLabel = "Reason" }: { actions: Ac
           type="button"
           onClick={() => {
             setActive(null);
+            setSource("");
             setError(undefined);
           }}
           className={`h-12 rounded-control font-semibold ${tones.secondary}`}
@@ -70,9 +84,10 @@ export function ReasonActions({ actions, reasonLabel = "Reason" }: { actions: Ac
           type="button"
           disabled={pending}
           onClick={() => {
+            if (active.refund && !source) return setError("Choose a refund source.");
             if (active.reasonRequired && !reason.trim()) return setError("Please give a reason.");
             startTransition(async () => {
-              const r = await active.run(reason);
+              const r = await active.run(reason, source);
               if (r.ok) setDone(r.message ?? "");
               else setError(r.error);
             });

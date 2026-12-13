@@ -1,3 +1,4 @@
+import { RefundBreakdown } from "@/components/RefundBreakdown";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -114,6 +115,7 @@ export default async function RequestPage({ params }: PageProps<"/owner/approval
       {receipt && (
         <>
           <SaleSummary receipt={receipt} />
+          {receipt.status === "refunded" && <RefundBreakdown saleId={receipt.sale_id} />}
           <Link href={`/owner/sales/${receipt.sale_id}`} className="text-sm font-semibold text-brand">
             Open sale
           </Link>
@@ -121,7 +123,7 @@ export default async function RequestPage({ params }: PageProps<"/owner/approval
       )}
 
       {req.status === "pending" ? (
-        <RequestDecision requestId={req.id} approveExplain={approveExplain} />
+        <RequestDecision refund={req.type === "refund"} requestId={req.id} approveExplain={approveExplain} />
       ) : (
         <p className={`rounded-control p-3 font-semibold ${req.status === "approved" ? "bg-success-bg text-brand" : "bg-danger/10 text-danger"}`}>
           {req.status === "approved" ? "Approved" : "Rejected"} by {req.decider?.full_name ?? "?"} · {formatDateTime(req.decided_at)}

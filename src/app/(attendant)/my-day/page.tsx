@@ -19,6 +19,8 @@ type Day = {
   credit_given: number;
   discounts: number;
   held_count: number;
+  refund_cash: number;
+  refund_momo: number;
   repaid_cash: number;
   repaid_momo: number;
   expected_cash: number;
@@ -49,6 +51,8 @@ export default async function MyDayPage() {
     { label: `My sales (${day.sales_count})`, value: day.sales_total },
     { label: "Cash from sales", value: day.cash_sales },
     { label: "MoMo received", value: day.momo_sales + day.repaid_momo },
+    ...(day.refund_cash ? [{ label: "Cash refunded", value: -day.refund_cash }] : []),
+    ...(day.refund_momo ? [{ label: "MoMo refunded", value: -day.refund_momo }] : []),
     { label: "Credit given", value: day.credit_given },
     { label: "Credit paid back in cash", value: day.repaid_cash },
   ];

@@ -8,7 +8,7 @@ type Result = { ok: true } | { ok: false; error: string };
 
 function friendly(message: string, fallback: string) {
   const known = message.match(
-    /(Choose .*|No products to count|Enter how many you counted.*|This stock count is .*|This product is not part of the count|Not enough stock for .*|Only the owner.*)/,
+    /(Choose .*|No products to count|Enter how many you counted.*|This stock count is .*|This product is already in another open count.*|This product is not part of the count|Not enough stock for .*|Only the owner.*)/,
   );
   return known?.[0] ?? fallback;
 }

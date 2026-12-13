@@ -17,6 +17,7 @@ type Props = {
 const input = "h-12 w-full rounded-control border border-input bg-card px-3 text-base";
 
 export function RecordPaymentForm({ customer: fixed, customers = [] }: Props) {
+  const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
   const [chosenId, setChosenId] = useState(fixed?.id ?? "");
   const [query, setQuery] = useState("");
   const [amount, setAmount] = useState("");
@@ -44,6 +45,7 @@ export function RecordPaymentForm({ customer: fixed, customers = [] }: Props) {
         <button
           type="button"
           onClick={() => {
+            setClientRef(crypto.randomUUID());
             setResult(undefined);
             setAmount("");
             setTxn("");
@@ -66,10 +68,11 @@ export function RecordPaymentForm({ customer: fixed, customers = [] }: Props) {
         startSaving(async () =>
           setResult(
             await recordCreditPayment({
+              clientRef,
               customerId: customer?.id ?? "",
               amount: Number(amount),
               method,
-              momoTxnId: txn.trim(),
+              momoTxnId: method === "momo" ? txn.trim() : "",
               note,
             }),
           ),

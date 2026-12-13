@@ -111,6 +111,7 @@ export function DeliveryReview({ deliveryId, items, status }: { deliveryId: stri
           Confirm
         </button>
       </div>
+      <p className="text-sm text-muted">Older delivery costs stay on the invoice. They will not replace a newer buying cost.</p>
       <p className="text-sm text-muted">
         If the quantity was wrong, query it here, then fix stock with a stock count or Damaged / expired.
       </p>
