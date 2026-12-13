@@ -15,10 +15,11 @@ export const metadata: Metadata = { title: "Customer" };
 export default async function CustomerPage({ params }: PageProps<"/owner/money/customers/[id]">) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: customer }, { data: statement }, shop] = await Promise.all([
+  const [{ data: customer }, { data: statement }, shop, closed] = await Promise.all([
     supabase.from("customers").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("customer_statement", { p_customer_id: id }),
     getShopSettings(),
+    supabase.rpc("my_day_closed"),
   ]);
   if (!customer) notFound();
 
@@ -59,7 +60,7 @@ export default async function CustomerPage({ params }: PageProps<"/owner/money/c
         {balance > 0 && (
           <div id="pay" className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
             <h2 className="text-lg font-bold">Record a payment</h2>
-            <RecordPaymentForm customer={{ id: customer.id, name: customer.name, phone: customer.phone, balance }} />
+            {closed.data ? <p>Your day is closed. Repayments reopen tomorrow.</p> : <RecordPaymentForm customer={{ id: customer.id, name: customer.name, phone: customer.phone, balance }} />}
           </div>
         )}
         <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">

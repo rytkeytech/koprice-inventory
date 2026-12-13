@@ -28,7 +28,7 @@ export async function recordCreditPayment(input: {
     p_note: input.note || undefined,
   });
   if (error) {
-    const known = error.message.match(/(.* only owes GH₵ [\d.]+|Enter the MoMo transaction ID|Enter the amount paid)/);
+    const known = error.message.match(/(Your day is closed.*|.* only owes GH₵ [\d.]+|Enter the MoMo transaction ID|Enter the amount paid)/);
     return { ok: false, error: known?.[0] ?? "Could not save the payment. Please try again." };
   }
   refresh();

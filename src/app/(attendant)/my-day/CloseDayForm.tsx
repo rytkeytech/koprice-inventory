@@ -56,7 +56,7 @@ export function CloseDayForm({ businessDate, expectedCash, heldCount }: { busine
       </label>
       {heldCount > 0 && (
         <p className="rounded-control bg-warning-bg p-3 text-warning">
-          {heldCount} sale{heldCount === 1 ? " is" : "s are"} still waiting for the owner. They are not in the totals above.
+          {heldCount} sale{heldCount === 1 ? " is" : "s are"} still waiting for the owner. After closing, the owner can only reject these sales.
         </p>
       )}
       <FormAlert error={error} />
@@ -93,7 +93,7 @@ export function CloseDayForm({ businessDate, expectedCash, heldCount }: { busine
           Close my day
         </button>
       )}
-      {confirming && <p className="text-center text-sm text-muted">After closing, you can&apos;t change today&apos;s cash-up.</p>}
+      {confirming && <p className="text-center text-sm text-muted">Closing ends sales and repayments for this day. You cannot change the cash-up afterward.</p>}
     </div>
   );
 }

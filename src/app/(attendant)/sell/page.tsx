@@ -1,3 +1,4 @@
+import { DayClosed } from "@/components/DayClosed";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { getCategories, getProducts, getShopSettings } from "@/lib/catalogue";
@@ -9,17 +10,20 @@ export const metadata: Metadata = { title: "Sell" };
 
 export default async function SellPage() {
   const supabase = await createClient();
-  const [products, categories, shop, user, customersResult] = await Promise.all([
+  const [products, categories, shop, user, closed, customersResult] = await Promise.all([
     getProducts({ activeOnly: true }),
     getCategories({ activeOnly: true }),
     getShopSettings(),
     getCurrentUser(),
+    supabase.rpc("my_day_closed"),
     supabase
       .from("customers")
       .select("id, name, phone, type, balance, credit_limit")
       .eq("is_active", true)
       .order("name"),
   ]);
+
+  if (closed.data) return <DayClosed />;
 
   const customers: SellCustomer[] = (customersResult.data ?? []).map((c) => ({
     ...c,

@@ -1268,6 +1268,7 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
+      my_day_closed: { Args: never; Returns: boolean }
       my_day: { Args: { p_date?: string }; Returns: Json }
       owner_dashboard: { Args: { p_from: string; p_to: string }; Returns: Json }
       record_credit_payment: {

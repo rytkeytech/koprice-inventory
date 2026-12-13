@@ -420,7 +420,8 @@ describe("other rules", () => {
   });
 
   it("cash-up shortage is calculated by the database", async () => {
-    await asAdmin(db);
+    // Bring the existing 3 cedi cash sale up to the 500 expected at close.
+    await insertSale(attendant, 497);
     const [c] = await rows<{ shortage: string }>(
       `insert into public.cash_ups (attendant_id, expected_cash, handover_method, amount_handed,
                                     status, confirmed_amount, confirmed_at)
@@ -434,7 +435,7 @@ describe("other rules", () => {
     await asAdmin(db);
     await expect(
       db.query(
-        "insert into public.cash_ups (attendant_id, handover_method, amount_handed) values ($1, 'safe', 0)",
+        "insert into public.cash_ups (attendant_id, expected_cash, handover_method, amount_handed) values ($1, 500, 'safe', 0)",
         [attendant],
       ),
     ).rejects.toThrow(/cash_ups_one_per_day/);

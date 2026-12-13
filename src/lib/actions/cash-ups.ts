@@ -7,7 +7,7 @@ type Result = { ok: true } | { ok: false; error: string };
 
 function friendly(message: string, fallback: string) {
   const known = message.match(
-    /(You have already closed this day|You can only close today or the last 7 days|Choose how you are handing over the cash|Enter the amount.*|This cash-up was already checked|Only the owner.*)/,
+    /(Day totals changed.*|You have already closed this day|You can only close today or the last 7 days|Choose how you are handing over the cash|Enter the amount.*|This cash-up was already checked|Only the owner.*)/,
   );
   return known?.[0] ?? fallback;
 }

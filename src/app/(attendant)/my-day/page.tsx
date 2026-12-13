@@ -102,9 +102,11 @@ export default async function MyDayPage() {
       )}
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <Link href="/repayment" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-card px-4 font-semibold">
-          <HandCoins aria-hidden="true" className="size-5 text-brand" /> Customer paying back credit
-        </Link>
+        {!day.cash_up && (
+          <Link href="/repayment" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-card px-4 font-semibold">
+            <HandCoins aria-hidden="true" className="size-5 text-brand" /> Customer paying back credit
+          </Link>
+        )}
         <Link href="/requests" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-card px-4 font-semibold">
           <MessageSquareWarning aria-hidden="true" className="size-5 text-brand" /> Ask the owner
         </Link>
