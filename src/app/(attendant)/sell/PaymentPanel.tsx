@@ -7,12 +7,20 @@ import { formatMoney } from "@/lib/money";
 import { fromPesewas, settle, toPesewas, type PriceMode } from "@/lib/pricing";
 import type { Receipt } from "@/lib/receipt";
 import { completeSale } from "./actions";
+import type { Product } from "@/lib/catalogue";
+import { queueCash, type CashSale } from "@/lib/offline-sales";
 import { CustomerPicker } from "./CustomerPicker";
 import { priceOf, type CartLine, type SellCustomer, type SellOptionView } from "@/lib/sell-options";
 
 type Method = "cash" | "momo" | "credit" | "split";
 
 type Props = {
+  staff: string;
+  day: string;
+  offline: boolean;
+  syncing: boolean;
+  catalogue: Product[];
+  onQueued: (sale: CashSale) => void;
   lines: (CartLine & { option: SellOptionView })[];
   mode: PriceMode;
   totalPesewas: number;
@@ -25,7 +33,9 @@ type Props = {
 const input = "h-12 w-full rounded-control border border-input bg-card px-3 text-base";
 const num = (v: string) => (v.trim() === "" ? 0 : Number(v));
 
-export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, onBack, onDone }: Props) {
+export function PaymentPanel({ staff, day, offline, syncing, catalogue, onQueued, lines, mode, totalPesewas, customers, isOwner, onBack, onDone }: Props) {
+  const [manual, setManual] = useState(false);
+  const local = offline || manual;
   const [method, setMethod] = useState<Method>("cash");
   const [cashGiven, setCashGiven] = useState("");
   const [momo, setMomo] = useState("");
@@ -61,7 +71,30 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
 
   function submit() {
     setError(undefined);
+    if (!lines.length || lines.some(l => !Number.isSafeInteger(l.qty) || l.qty < 1) ||
+        !Number.isSafeInteger(due) || due < 0) return setError("Check the items and prices.");
     if (!check.ok) return setError(check.reason);
+    if (local || !navigator.onLine) {
+      if (method !== "cash" || discountPesewas || customer) return setError("Use cash without discounts or customer credit while offline. Go back and reopen payment to reset.");
+      const time = new Date().toISOString();
+      if (!time.startsWith(day)) return setError("Reconnect and open Sell for the new business day.");
+      if (!Number.isSafeInteger(toPesewas(payment.cash)) || payment.cash !== fromPesewas(toPesewas(payment.cash))) return setError("Enter cash with at most two decimal places.");
+      const sale: CashSale = {
+        staff, time, ref: clientRef, mode, cash: payment.cash,
+        lines: lines.map(({option, qty}) => ({
+          product_id: option.product.id, pack_id: option.packId, qty,
+          name: option.product.name + " (" + option.label + ")",
+          units: qty * option.unitsPerPack, unit_price: priceOf(option, mode, qty),
+        })),
+      };
+      try {
+        queueCash(sale, new Map(catalogue.map(p => [p.id, p.stock_units])));
+      } catch {
+        return setError("Sale not saved. Check available stock and browser storage before handing over goods.");
+      }
+      onQueued(sale);
+      return;
+    }
     if (needsCustomer && !customer) return setError("Choose the customer who is taking credit.");
     if (payment.momo > 0 && !txn.trim()) return setError("Enter the MoMo transaction ID.");
     if (needsApproval && !reason.trim()) return setError("Give a reason for the owner.");
@@ -75,7 +108,8 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
         discount: fromPesewas(discountPesewas),
         clientRef,
         note: reason.trim(),
-      });
+      }).catch(() => null);
+      if (!result) return setError("No confirmation. Retry here with the same items and payment. Do not start a second sale.");
       if (result.ok) onDone(result.receipt);
       else setError(result.error);
     });
@@ -90,7 +124,7 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
+      <button type="button" disabled={saving} onClick={onBack} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
         <ChevronLeft aria-hidden="true" className="size-4" /> Back to sale
       </button>
 
@@ -120,14 +154,16 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
         </ul>
       </details>
 
+      {local && <p className="rounded-control bg-info-bg p-3">Offline checkout · Cash only. This sale will sync when Sell is online. Another till may sell the same stock.</p>}
       <div role="group" aria-label="Payment method" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {methods.map((m) => (
           <button
             key={m.id}
+            disabled={saving || (local && m.id !== "cash")}
             type="button"
             aria-pressed={method === m.id}
             onClick={() => setMethod(m.id)}
-            className={`min-h-14 rounded-control px-2 font-bold ${method === m.id ? "bg-brand text-white" : "border border-input bg-card text-ink"}`}
+            className={`min-h-14 rounded-control px-2 font-bold disabled:opacity-50 ${method === m.id ? "bg-brand text-white" : "border border-input bg-card text-ink"}`}
           >
             {m.label}
           </button>
@@ -200,7 +236,7 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
 
       <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         {!showDiscount ? (
-          <button type="button" onClick={() => setShowDiscount(true)} className="min-h-11 font-semibold text-brand">
+          <button type="button" disabled={local} onClick={() => setShowDiscount(true)} className="min-h-11 font-semibold text-brand disabled:text-muted">
             {isOwner ? "Give a discount" : "Ask owner for a discount"}
           </button>
         ) : (
@@ -226,16 +262,22 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
         )}
       </div>
 
+      {!offline && method === "cash" && !discountPesewas && !customer && (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" disabled={saving} checked={manual} onChange={e => setManual(e.target.checked)} />
+          Weak connection? Save on this device and sync later
+        </label>
+      )}
       <FormAlert error={error} />
 
       <button
         type="button"
         onClick={submit}
-        disabled={saving}
+        disabled={saving || syncing}
         className="flex h-[60px] w-full items-center justify-center gap-2 rounded-control bg-accent text-lg font-bold text-ink disabled:opacity-60"
       >
         {saving && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
-        {saving ? "Saving…" : needsApproval ? "Send to owner for approval" : "Complete sale"}
+        {saving ? "Saving…" : syncing ? "Syncing…" : local ? "Save cash sale on device" : needsApproval ? "Send to owner for approval" : "Complete sale"}
       </button>
     </div>
   );

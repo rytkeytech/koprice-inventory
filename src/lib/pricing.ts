@@ -1,6 +1,6 @@
 // Price rules, mirrored from the complete_sale database function so the screen
 // shows the same total the database will charge. The DATABASE decides the real
-// price; the client never sends prices.
+// price. Offline checkout sends its quote only for comparison.
 
 export type PriceMode = "retail" | "wholesale";
 

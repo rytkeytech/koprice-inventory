@@ -12,6 +12,8 @@ import { toPesewas, type PriceMode } from "@/lib/pricing";
 import type { Receipt, ShopInfo } from "@/lib/receipt";
 import { formatStock } from "@/lib/stock";
 import { PaymentPanel } from "./PaymentPanel";
+import { useOfflineSales } from "./OfflineSales";
+import { reservedUnits, saleTotal, type CashSale } from "@/lib/offline-sales";
 import { ReceiptView } from "./ReceiptView";
 import { optionsFor, priceOf, type CartLine, type SellCustomer, type SellOptionView } from "@/lib/sell-options";
 
@@ -26,6 +28,8 @@ const isTablet = () => window.matchMedia(tabletQuery).matches;
 const serverSnapshot = () => false;
 
 type Props = {
+  staff: string;
+  day: string;
   products: Product[];
   categories: Category[];
   customers: SellCustomer[];
@@ -33,7 +37,14 @@ type Props = {
   isOwner: boolean;
 };
 
-export function SellScreen({ products, categories, customers, shop, isOwner }: Props) {
+export function SellScreen({ staff, day, products: catalogue, categories, customers, shop, isOwner }: Props) {
+  const queue = useOfflineSales(staff);
+  const [local, setLocal] = useState<CashSale>();
+  const products = useMemo(() => {
+    if (!queue.pending.length) return catalogue;
+    const held = reservedUnits(queue.pending);
+    return catalogue.map(p => ({ ...p, stock_units: Math.max(0, p.stock_units - (held.get(p.id) ?? 0)) }));
+  }, [catalogue, queue.pending]);
   const [mode, setMode] = useState<PriceMode>("retail");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [query, setQuery] = useState("");
@@ -120,6 +131,19 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
     setQuery("");
   };
 
+  if (local) {
+    return <div className="mx-auto max-w-xl space-y-4">
+      <section className="space-y-3 rounded-card bg-info-bg p-6 text-center">
+        <h1 className="text-xl font-bold">Cash sale saved on this device</h1>
+        <p>Local reference {local.ref.slice(0,8)} · {formatMoney(saleTotal(local))}</p>
+        {local.lines.map(l => <p key={l.product_id + l.pack_id}>{l.qty} × {l.name} · {formatMoney(l.unit_price)} each</p>)}
+        <p className="text-xl font-bold">Change {formatMoney(local.cash - saleTotal(local))}</p>
+        <button type="button" disabled={queue.busy} className="h-12 rounded-control bg-brand px-6 font-bold text-white" onClick={() => { setLocal(undefined); newSale(); }}>New sale</button>
+      </section>
+      {queue.panel}
+    </div>;
+  }
+
   if (step === "receipt" && receipt) {
     return <ReceiptView receipt={receipt} shop={shop} onNewSale={newSale} />;
   }
@@ -127,6 +151,12 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
   if (step === "payment") {
     return (
       <PaymentPanel
+        staff={staff}
+        day={day}
+        offline={queue.offline}
+        syncing={queue.busy}
+        catalogue={catalogue}
+        onQueued={s => { queue.read(); setLocal(s); }}
         lines={lines}
         mode={mode}
         totalPesewas={totalPesewas}
@@ -153,6 +183,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
       )}
 
       <section aria-label="Products" className="min-w-0 space-y-4">
+        {queue.panel}
         <h1 className="page-title">New sale</h1>
         <form
           className="flex gap-2"

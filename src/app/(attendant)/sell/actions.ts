@@ -1,6 +1,7 @@
 "use server";
 
 import type { Receipt } from "@/lib/receipt";
+import type { CashSale } from "@/lib/offline-sales";
 import { createClient } from "@/lib/supabase/server";
 import { checkFullName, checkPhone, normalisePhone } from "@/lib/validation";
 
@@ -58,6 +59,19 @@ export async function completeSale(sale: SaleRequest): Promise<SaleResult> {
   if (error) return { ok: false, error: friendlySaleError(error.message) };
 
   return { ok: true, receipt: data as unknown as Receipt };
+}
+
+export async function syncCash(sale: CashSale) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("sync_cash_sale", {
+    p_staff: sale.staff, p_ref: sale.ref, p_day: sale.time.slice(0, 10),
+    p_lines: sale.lines, p_mode: sale.mode, p_cash: sale.cash,
+  });
+  if (!error && data) return { receipt: (data as unknown as Receipt).receipt_no };
+  const message = error?.message ?? "";
+  if (/Offline price|Not enough cash/.test(message)) return { conflict: "Price or pack changed. Check the amount collected." };
+  if (/another day|day is closed|Not enough stock|no longer for sale/.test(message)) return { conflict: message };
+  return { error: "Sync paused. Check your connection and sign in as the original cashier." };
 }
 
 export type NewCustomer = {

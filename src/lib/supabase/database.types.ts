@@ -1189,6 +1189,10 @@ export type Database = {
         Args: { p_attendant: string; p_date: string }
         Returns: Json
       }
+      sync_cash_sale: {
+        Args: { p_staff: string; p_ref: string; p_day: string; p_lines: Json; p_mode: string; p_cash: number }
+        Returns: Json
+      }
       complete_sale: {
         Args: {
           p_client_ref?: string

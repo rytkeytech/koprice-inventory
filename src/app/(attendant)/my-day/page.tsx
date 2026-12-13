@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { CloseDayForm } from "./CloseDayForm";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "My day" };
 
@@ -37,6 +38,7 @@ type Day = {
 };
 
 export default async function MyDayPage() {
+  const user = await getCurrentUser();
   const supabase = await createClient();
   const [{ data, error }, { data: openCounts }] = await Promise.all([
     supabase.rpc("my_day", {}),
@@ -102,7 +104,7 @@ export default async function MyDayPage() {
           {day.cash_up.note && <p className="mt-1 whitespace-pre-line text-sm">{day.cash_up.note}</p>}
         </div>
       ) : (
-        <CloseDayForm businessDate={day.business_date} expectedCash={Number(day.expected_cash)} heldCount={day.held_count} />
+        user && <CloseDayForm staff={user.id} businessDate={day.business_date} expectedCash={Number(day.expected_cash)} heldCount={day.held_count} />
       )}
 
       <div className="grid gap-2 sm:grid-cols-2">

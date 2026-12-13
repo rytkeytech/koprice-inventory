@@ -4,11 +4,12 @@ import { LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/form";
 import { closeDay } from "@/lib/actions/cash-ups";
+import { pendingSales } from "@/lib/offline-sales";
 import { formatMoney } from "@/lib/money";
 
 const input = "h-12 w-full rounded-control border border-input bg-card px-3 text-base";
 
-export function CloseDayForm({ businessDate, expectedCash, heldCount }: { businessDate: string; expectedCash: number; heldCount: number }) {
+export function CloseDayForm({ staff, businessDate, expectedCash, heldCount }: { staff: string; businessDate: string; expectedCash: number; heldCount: number }) {
   const [method, setMethod] = useState<"safe" | "momo">("safe");
   const [amount, setAmount] = useState(expectedCash.toFixed(2));
   const [txn, setTxn] = useState("");
@@ -70,6 +71,13 @@ export function CloseDayForm({ businessDate, expectedCash, heldCount }: { busine
             disabled={saving}
             onClick={() =>
               startSaving(async () => {
+                try {
+                  if (pendingSales(staff).some(s => s.time.startsWith(businessDate))) {
+                    return setError("Open Sell and sync pending cash sales before closing your day.");
+                  }
+                } catch {
+                  return setError("Cannot check pending sales. Check your browser storage before closing.");
+                }
                 setError(undefined);
                 if (difference !== 0 && !note.trim()) {
                   setConfirming(false);

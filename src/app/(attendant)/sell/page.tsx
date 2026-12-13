@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCategories, getProducts, getShopSettings } from "@/lib/catalogue";
 import { createClient } from "@/lib/supabase/server";
 import { SellScreen } from "./SellScreen";
+import { ClosedQueue } from "./OfflineSales";
 import type { SellCustomer } from "@/lib/sell-options";
 
 export const metadata: Metadata = { title: "Sell" };
@@ -23,7 +24,9 @@ export default async function SellPage() {
       .order("name"),
   ]);
 
-  if (closed.data) return <DayClosed />;
+  if (!user) return null;
+  if (closed.error) return <p>Could not check your business day. Reconnect and refresh Sell.</p>;
+  if (closed.data) return <><ClosedQueue staff={user.id} /><DayClosed /></>;
 
   const customers: SellCustomer[] = (customersResult.data ?? []).map((c) => ({
     ...c,
@@ -34,6 +37,8 @@ export default async function SellPage() {
 
   return (
     <SellScreen
+      staff={user.id}
+      day={new Date().toISOString().slice(0, 10)}
       products={products}
       categories={categories}
       customers={customers}
