@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import type { Receipt } from "@/lib/receipt";
 import { createClient } from "@/lib/supabase/server";
 import { checkFullName, checkPhone, normalisePhone } from "@/lib/validation";
@@ -56,7 +55,6 @@ export async function completeSale(sale: SaleRequest): Promise<SaleResult> {
   });
   if (error) return { ok: false, error: friendlySaleError(error.message) };
 
-  refresh();
   return { ok: true, receipt: data as unknown as Receipt };
 }
 

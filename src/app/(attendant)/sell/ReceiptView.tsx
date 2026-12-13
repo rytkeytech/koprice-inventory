@@ -1,7 +1,8 @@
 "use client";
 
 import { CheckCircle2, Clock, MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { formatMoney } from "@/lib/money";
 import { receiptText, whatsappLink, type Receipt, type ShopInfo } from "@/lib/receipt";
 
@@ -13,6 +14,17 @@ type Props = {
 
 export function ReceiptView({ receipt, shop, onNewSale }: Props) {
   const [phone, setPhone] = useState(receipt.customer?.phone ?? "");
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const started = useRef(false);
+
+  // The sale has committed. Show its receipt while reloading stock and balances.
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    startRefresh(() => router.refresh());
+  }, [router]);
+
   const held = receipt.status === "held_for_approval";
 
   return (
@@ -88,8 +100,8 @@ export function ReceiptView({ receipt, shop, onNewSale }: Props) {
         </a>
       </div>
 
-      <button type="button" onClick={onNewSale} className="h-[58px] w-full rounded-control bg-accent text-lg font-bold text-ink">
-        New sale
+      <button type="button" onClick={onNewSale} disabled={refreshing} className="disabled:opacity-60 h-[58px] w-full rounded-control bg-accent text-lg font-bold text-ink">
+        {refreshing ? "Updating stock..." : "New sale"}
       </button>
     </div>
   );

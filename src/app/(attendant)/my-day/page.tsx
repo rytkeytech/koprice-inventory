@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { ChevronRight, ClipboardList, HandCoins, MessageSquareWarning, Receipt } from "lucide-react";
 import { GuideLink } from "@/components/GuideLink";
 import { SALE_STATUS } from "@/components/SaleSummary";

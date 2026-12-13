@@ -70,3 +70,39 @@ body {
     }
   }
 }
+
+@layer base {
+  :is(button:enabled, a[href]) {
+    touch-action: manipulation;
+  }
+
+  :is(button:enabled, a[href]):active {
+    filter: brightness(0.9);
+    opacity: 0.82;
+  }
+}
+
+a:has(> .link-pending) {
+  position: relative;
+  cursor: progress;
+  box-shadow: inset 0 -3px var(--color-accent);
+}
+
+.link-pending {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.2rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-pending { animation: koprice-spin 0.7s linear infinite; }
+}
+
+@keyframes koprice-spin {
+  to { transform: rotate(360deg); }
+}

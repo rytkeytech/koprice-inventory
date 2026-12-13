@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { House, LogOut, Settings, ShoppingCart } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { getCurrentUser } from "@/lib/auth";

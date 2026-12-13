@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { ChevronRight, HandCoins, Receipt, UsersRound, Wallet, type LucideIcon } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";

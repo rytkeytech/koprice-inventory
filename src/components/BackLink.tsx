@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { ChevronLeft } from "lucide-react";
 
 /** Small "‹ Back to X" link shown above a page title. */

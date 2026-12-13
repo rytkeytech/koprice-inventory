@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageOff, Minus, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import type { Category, Product } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/money";
@@ -11,6 +11,16 @@ import { formatStock } from "@/lib/stock";
 import { PaymentPanel } from "./PaymentPanel";
 import { ReceiptView } from "./ReceiptView";
 import { optionsFor, priceOf, type CartLine, type SellCustomer, type SellOptionView } from "@/lib/sell-options";
+
+// Match the tablet grid's md breakpoint without building hidden tiles on phones.
+const tabletQuery = "(min-width: 48rem)";
+function subscribeTablet(notify: () => void) {
+  const media = window.matchMedia(tabletQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+const isTablet = () => window.matchMedia(tabletQuery).matches;
+const serverSnapshot = () => false;
 
 type Props = {
   products: Product[];
@@ -93,8 +103,9 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
       .filter((p) => p.name.toLowerCase().includes(q) || (p.brand ?? "").toLowerCase().includes(q) || p.barcode === q)
       .slice(0, 20);
   }, [products, q]);
-  const quickSell = options.filter((o) => o.quickSell && o.product.stock_units >= o.unitsPerPack);
-  const tiles = categoryId === "all" ? products : products.filter((p) => p.category_id === categoryId);
+  const quickSell = useMemo(() => options.filter((o) => o.quickSell && o.product.stock_units >= o.unitsPerPack), [options]);
+  const browse = useSyncExternalStore(subscribeTablet, isTablet, serverSnapshot);
+  const tiles = useMemo(() => !browse ? [] : categoryId === "all" ? products : products.filter((p) => p.category_id === categoryId), [browse, categoryId, products]);
 
   const newSale = () => {
     setCart([]);
@@ -246,7 +257,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
             )}
 
             {/* Tablet: browse all products by category. */}
-            <div className="hidden space-y-3 md:block">
+            {browse && <div className="space-y-3">
               <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
                 {[{ id: "all", name: "All" }, ...categories.filter((c) => c.is_active)].map((c) => (
                   <button
@@ -284,7 +295,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {quickSell.length === 0 && (
               <p className="rounded-card border border-dashed border-input bg-card p-4 text-center text-muted md:hidden">

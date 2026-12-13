@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { ImageOff, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Category, Product } from "@/lib/catalogue";
@@ -91,8 +91,8 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
           {visible.map((p) => {
             const low = isLowStock(p.stock_units, p.reorder_level, lowStockDefault);
             return (
-              <li key={p.id} className="flex flex-wrap items-center">
-                <Link href={`/owner/stock/${p.id}`} className="flex min-w-0 flex-[1_1_17rem] items-center gap-3 px-3 py-3 hover:bg-bg">
+              <li key={p.id} className="flex flex-wrap items-center [content-visibility:auto] [contain-intrinsic-size:auto_80px]">
+                <Link prefetch={false} href={`/owner/stock/${p.id}`} className="flex min-w-0 flex-[1_1_17rem] items-center gap-3 px-3 py-3 hover:bg-bg">
                   {p.photo_url ? (
                     // Product photos are small, pre-compressed files from Supabase Storage.
                     // eslint-disable-next-line @next/next/no-img-element
@@ -121,7 +121,7 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
                   </span>
                 </Link>
                 {p.is_active && (
-                  <Link href={`/receive?product=${p.id}`} aria-label={`Add stock for ${p.name}`} className="mx-3 my-1 flex min-h-11 items-center rounded-control bg-success-bg px-3 text-sm font-bold text-brand">
+                  <Link prefetch={false} href={`/receive?product=${p.id}`} aria-label={`Add stock for ${p.name}`} className="mx-3 my-1 flex min-h-11 items-center rounded-control bg-success-bg px-3 text-sm font-bold text-brand">
                     + Add stock
                   </Link>
                 )}

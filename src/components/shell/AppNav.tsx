@@ -1,7 +1,7 @@
 "use client";
 
 import { Logo } from "@/components/Logo";
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { usePathname } from "next/navigation";
 import { attendantNav, ownerNav, type NavItem } from "./nav-items";
 

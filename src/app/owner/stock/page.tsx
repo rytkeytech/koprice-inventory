@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { StartInventory } from "@/components/StartInventory";
 import { ClipboardList, FileSpreadsheet, PackageMinus, Plus, SearchX } from "lucide-react";
 import { getCategories, getCosts, getProducts, getShopSettings } from "@/lib/catalogue";

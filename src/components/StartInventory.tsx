@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { FileSpreadsheet, Plus } from "lucide-react";
 
 export function StartInventory() {

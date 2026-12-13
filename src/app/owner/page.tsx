@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell/ActionLink";
 import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardCheck, HandCoins, PackageX, SearchX, Share2, Wallet } from "lucide-react";
 import { accraDateDaysAgo, formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";

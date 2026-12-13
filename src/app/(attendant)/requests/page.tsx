@@ -19,15 +19,15 @@ const LABELS: Record<string, string> = {
 
 export default async function RequestsPage() {
   const supabase = await createClient();
-  const user = await getCurrentUser();
+  const profile = getCurrentUser();
   const [products, { data: mine }] = await Promise.all([
     getProducts({ activeOnly: true }),
-    supabase
+    profile.then((user) => supabase
       .from("approval_requests")
       .select("id, created_at, type, status, payload, reason")
       .eq("requested_by", user?.id ?? "")
       .order("created_at", { ascending: false })
-      .limit(15),
+      .limit(15)),
   ]);
 
   return (
