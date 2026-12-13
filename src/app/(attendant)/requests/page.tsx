@@ -33,14 +33,14 @@ export default async function RequestsPage() {
   return (
     <section className="mx-auto max-w-xl space-y-6">
       <BackLink href="/my-day">My day</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Ask the owner</h1>
+      <h1 className="page-title">Ask the owner</h1>
 
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-bold">Damaged, expired or missing stock</h2>
         <StockProblemForm products={products} mode="request" />
       </div>
 
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-bold">A price is wrong</h2>
         <PriceChangeForm products={products} />
       </div>

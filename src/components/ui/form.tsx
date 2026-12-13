@@ -14,7 +14,7 @@ export function Field({ label, name, hint, id, className, ...input }: FieldProps
   const inputId = id ?? name;
   const hintId = hint ? `${inputId}-hint` : undefined;
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label htmlFor={inputId} className="block text-sm font-semibold text-ink">
         {label}
       </label>
@@ -22,7 +22,7 @@ export function Field({ label, name, hint, id, className, ...input }: FieldProps
         id={inputId}
         name={name}
         aria-describedby={hintId}
-        className={`h-12 w-full rounded-control border border-input bg-card px-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 ${className ?? ""}`}
+        className={`h-12 w-full rounded-control border border-input bg-card px-4 transition-colors text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 ${className ?? ""}`}
         {...input}
       />
       {hint && (
@@ -52,7 +52,7 @@ export function SubmitButton({ children, pendingText, variant = "primary" }: Sub
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className={`flex h-14 w-full items-center justify-center gap-2 rounded-control text-lg font-bold transition disabled:opacity-70 ${colours}`}
+      className={`flex h-14 w-full items-center justify-center gap-2 rounded-control text-base font-semibold shadow-sm transition disabled:opacity-70 ${colours}`}
     >
       {pending && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
       {pending ? (pendingText ?? children) : children}

@@ -14,7 +14,7 @@ export function LoginForm() {
       : undefined;
 
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} className="space-y-5" noValidate>
       <Field
         label="Email"
         name="email"
@@ -33,7 +33,7 @@ export function LoginForm() {
       />
       <FormAlert error={state.error ?? linkError} />
       <SubmitButton pendingText="Logging in…">Log in</SubmitButton>
-      <div className="flex justify-between gap-4 pt-1 text-sm font-semibold">
+      <div className="flex flex-wrap justify-between gap-4 pt-1 text-sm font-semibold">
         <Link href="/forgot-password" className="text-brand underline-offset-4 hover:underline">
           Forgot password?
         </Link>

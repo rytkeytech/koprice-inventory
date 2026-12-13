@@ -21,7 +21,7 @@ export function CloseDayForm({ businessDate, expectedCash, heldCount }: { busine
   const difference = Math.round((handed - expectedCash) * 100) / 100;
 
   return (
-    <div className="space-y-4 rounded-card border border-line bg-card p-4">
+    <div className="space-y-4 rounded-card border border-line bg-card p-4 sm:p-6">
       <h2 className="text-lg font-bold">Hand over the cash</h2>
       <div role="group" aria-label="How are you handing over the cash" className="grid grid-cols-2 gap-2">
         {(

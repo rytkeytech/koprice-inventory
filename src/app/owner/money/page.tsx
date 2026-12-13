@@ -17,10 +17,10 @@ export default async function MoneyPage() {
   const overdue = (debtors.data ?? []).filter((d) => (d.days_owed ?? 0) > 30).length;
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-brand">Money</h1>
+    <section className="page-stack">
+      <h1 className="page-title">Money</h1>
 
-      <div className="rounded-card border border-line bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <p className="text-muted">Money owed to the shop</p>
         <p className="text-3xl font-extrabold text-ink">{formatMoney(owed)}</p>
         <p className="text-sm text-muted">

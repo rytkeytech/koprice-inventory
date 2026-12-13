@@ -19,11 +19,11 @@ export default async function AttendantExpensePage() {
     .limit(10);
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/my-day">My day</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Money spent for the shop</h1>
+      <h1 className="page-title">Money spent for the shop</h1>
       <p className="text-muted">Record money you paid out for the shop (e.g. transport). The owner confirms it.</p>
-      <div className="rounded-card border border-line bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <ExpenseForm userId={user?.id ?? ""} today={accraDateDaysAgo(0)} isOwner={false} />
       </div>
       {data && data.length > 0 && (

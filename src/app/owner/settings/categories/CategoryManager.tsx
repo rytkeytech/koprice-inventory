@@ -28,7 +28,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
 
   return (
     <div className="space-y-4">
-      <form action={addAction} className="space-y-3 rounded-card border border-line bg-card p-4">
+      <form action={addAction} className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <label htmlFor="new-category" className="block font-semibold">
           New category
         </label>

@@ -5,24 +5,24 @@
 @theme {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #166534;
-  --color-brand-dark: #14532d;
+  --color-brand: #087456;
+  --color-brand-dark: #07553f;
   --color-accent: #f59e0b;
-  --color-ink: #12261a;
-  --color-muted: #4a6352;
-  --color-bg: #f4f6f2;
+  --color-ink: #172d2b;
+  --color-muted: #526966;
+  --color-bg: #f6f9f9;
   --color-card: #ffffff;
-  --color-line: #e3e8e1;
-  --color-input: #d3dbd1;
+  --color-line: #dfe9e7;
+  --color-input: #c3d4d1;
   --color-danger: #b91c1c;
   --color-warning: #9a5b00;
   --color-warning-bg: #fdf1dc;
   --color-info: #1e4f8a;
   --color-info-bg: #e3edf8;
-  --color-success-bg: #e8f3ec;
+  --color-success-bg: #e3f6ef;
 
   --radius-card: 18px;
-  --radius-control: 14px;
+  --radius-control: 12px;
 }
 
 html {
@@ -33,4 +33,40 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+@layer base {
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-ink sm:text-3xl;
+    overflow-wrap: anywhere;
+  }
+
+  .page-stack {
+    @apply space-y-5 sm:space-y-7;
+  }
+
+  .rounded-card.bg-card {
+    box-shadow: 0 2px 5px rgb(14 56 48 / 4%), 0 8px 28px rgb(14 56 48 / 3%);
+  }
+
+  @media (hover: hover) {
+    :is(a, button:enabled).rounded-card.bg-card:hover {
+      border-color: var(--color-brand);
+    }
+  }
 }

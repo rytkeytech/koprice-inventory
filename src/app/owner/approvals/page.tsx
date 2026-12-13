@@ -46,7 +46,7 @@ export default async function ApprovalsPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-bold text-brand">Approvals</h1>
+      <h1 className="page-title">Approvals</h1>
       {nothing && (
         <p className="rounded-card border border-dashed border-input bg-card p-6 text-center text-muted">
           Nothing is waiting for you.

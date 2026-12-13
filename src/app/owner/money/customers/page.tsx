@@ -15,10 +15,10 @@ export default async function CustomersPage() {
     .order("name");
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/money">Money</BackLink>
       <div className="flex items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand">Customers</h1>
+        <h1 className="page-title">Customers</h1>
         <Link href="/owner/money/customers/new" className="flex h-12 items-center gap-2 rounded-control bg-brand px-4 font-semibold text-white">
           <Plus aria-hidden="true" className="size-5" /> Add customer
         </Link>

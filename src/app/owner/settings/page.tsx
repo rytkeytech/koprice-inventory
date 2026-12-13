@@ -35,8 +35,8 @@ const items: Item[] = [
 
 export default function SettingsPage() {
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-brand">Settings</h1>
+    <section className="page-stack">
+      <h1 className="page-title">Settings</h1>
       <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
         {items.map((item) => {
           const Icon = item.icon;

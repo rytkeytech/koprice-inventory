@@ -17,10 +17,10 @@ export default async function OwedPage() {
   const total = debtors.reduce((sum, d) => sum + Number(d.balance), 0);
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/money">Money</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">Money owed</h1>
+        <h1 className="page-title">Money owed</h1>
         <p className="text-muted">
           {debtors.length} customers owe <strong className="text-ink">{formatMoney(total)}</strong>
         </p>
@@ -36,7 +36,7 @@ export default async function OwedPage() {
           const days = d.days_owed ?? 0;
           const overLimit = Number(d.balance) > Number(d.credit_limit);
           return (
-            <li key={d.id} className="space-y-3 rounded-card border border-line bg-card p-4">
+            <li key={d.id} className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link href={`/owner/money/customers/${d.id}`} className="block truncate font-bold text-brand underline-offset-4 hover:underline">

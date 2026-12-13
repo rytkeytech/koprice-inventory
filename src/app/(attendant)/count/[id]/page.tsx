@@ -14,10 +14,10 @@ export default async function AttendantCountPage({ params }: PageProps<"/count/[
   const sheet = data as unknown as { type: string; status: string; items: CountItem[] };
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/count">Stock counts</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">{sheet.type === "full" ? "Full stock count" : "Spot count"}</h1>
+        <h1 className="page-title">{sheet.type === "full" ? "Full stock count" : "Spot count"}</h1>
         <p className="text-muted">Count what is really on the shelves and in the store. Count everything, even if it looks the same.</p>
       </div>
       <CountSheet countId={id} items={sheet.items} open={sheet.status === "open"} showExpected={false} />

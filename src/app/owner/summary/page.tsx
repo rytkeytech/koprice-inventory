@@ -47,9 +47,9 @@ export default async function SummaryPage() {
   const text = lines.join("\n");
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/owner">Home</BackLink>
-      <h1 className="text-2xl font-bold text-brand">End of day summary</h1>
+      <h1 className="page-title">End of day summary</h1>
       <pre className="rounded-card border border-line bg-card p-4 font-sans text-sm whitespace-pre-wrap">{text.replace(/\*/g, "")}</pre>
       <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" className="flex h-14 items-center justify-center gap-2 rounded-control bg-[#1f7a3a] text-lg font-bold text-white">
         <MessageCircle aria-hidden="true" className="size-5" /> Share to WhatsApp

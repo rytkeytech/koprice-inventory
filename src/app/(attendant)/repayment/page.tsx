@@ -17,10 +17,10 @@ export default async function RepaymentPage() {
     .order("name");
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/my-day">My day</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Customer paying back credit</h1>
-      <div className="rounded-card border border-line bg-card p-4">
+      <h1 className="page-title">Customer paying back credit</h1>
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <RecordPaymentForm customers={(data ?? []).map((c) => ({ ...c, balance: Number(c.balance) }))} />
       </div>
     </section>

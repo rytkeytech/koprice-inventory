@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Add product" };
 export default async function NewProductPage() {
   const categories = await getCategories();
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
+    <section className="mx-auto max-w-2xl page-stack">
       <BackLink href="/owner/stock">Stock</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Add product</h1>
+      <h1 className="page-title">Add product</h1>
       <ProductForm categories={categories} />
     </section>
   );

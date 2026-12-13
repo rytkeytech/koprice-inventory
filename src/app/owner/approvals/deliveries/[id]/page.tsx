@@ -33,10 +33,10 @@ export default async function DeliveryPage({ params }: PageProps<"/owner/approva
     : null;
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
+    <section className="mx-auto max-w-2xl page-stack">
       <BackLink href="/owner/approvals">Approvals</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">Delivery from {d.supplier ?? "unknown supplier"}</h1>
+        <h1 className="page-title">Delivery from {d.supplier ?? "unknown supplier"}</h1>
         <p className="text-muted">
           Received by {d.received_by_name ?? "?"} · {formatDateTime(d.created_at)}
         </p>

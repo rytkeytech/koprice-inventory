@@ -17,10 +17,10 @@ export default async function CountsPage() {
     .limit(50);
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/stock">Stock</BackLink>
       <div className="flex items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand">Stock counts</h1>
+        <h1 className="page-title">Stock counts</h1>
         <Link href="/owner/stock/counts/new" className="flex h-12 items-center gap-2 rounded-control bg-brand px-4 font-semibold text-white">
           <Plus aria-hidden="true" className="size-5" /> Start a count
         </Link>

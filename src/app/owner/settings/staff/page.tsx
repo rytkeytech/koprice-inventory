@@ -38,7 +38,7 @@ export default async function StaffPage() {
         >
           <ChevronLeft aria-hidden="true" className="size-4" /> Settings
         </Link>
-        <h1 className="text-2xl font-bold text-brand">Staff</h1>
+        <h1 className="page-title">Staff</h1>
         <p className="mt-1 text-muted">
           New people sign up on the login screen, then appear here for you to approve.
         </p>
@@ -90,7 +90,7 @@ function StaffGroup({
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {people.map((person) => (
-            <li key={person.id} className="space-y-3 rounded-card border border-line bg-card p-4">
+            <li key={person.id} className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-bold text-ink">{person.full_name || "No name"}</p>

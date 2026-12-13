@@ -23,12 +23,12 @@ export default async function OwnerSalePage({ params }: PageProps<"/owner/sales/
   const cost = (costs ?? []).reduce((sum, c) => sum + Number(c.cost_total), 0);
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
+    <section className="mx-auto max-w-2xl page-stack">
       <BackLink href="/owner/reports">Reports</BackLink>
       <SaleSummary receipt={receipt} />
 
       {receipt.status === "completed" && (
-        <p className="rounded-card border border-line bg-card p-4">
+        <p className="rounded-card border border-line bg-card p-4 sm:p-6">
           Cost of goods {formatMoney(cost)} · Profit <strong>{formatMoney(Number(receipt.total) - cost)}</strong>
         </p>
       )}

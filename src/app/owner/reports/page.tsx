@@ -42,7 +42,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/owner/re
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Reports</h1>
+          <h1 className="page-title">Reports</h1>
           <p className="text-muted">
             {formatDate(period.from)}
             {period.from !== period.to && ` – ${formatDate(period.to)}`} · compared with {period.prevLabel}
@@ -69,7 +69,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/owner/re
           const change = t.prev !== undefined ? percentChange(t.value, t.prev) : null;
           const good = change !== null && (t.lowerIsBetter ? change <= 0 : change >= 0);
           return (
-            <div key={t.label} className="rounded-card border border-line bg-card p-4">
+            <div key={t.label} className="rounded-card border border-line bg-card p-4 sm:p-6">
               <p className="text-sm text-muted">{t.label}</p>
               <p className="text-xl font-extrabold sm:text-2xl">{formatMoney(t.value)}</p>
               {change !== null && (
@@ -83,7 +83,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/owner/re
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="space-y-2 rounded-card border border-line bg-card p-4">
+        <div className="space-y-2 rounded-card border border-line bg-card p-4 sm:p-6">
           <h2 className="font-bold">Daily sales</h2>
           {multiDay ? (
             <SalesChart data={r.daily} />

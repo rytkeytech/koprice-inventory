@@ -113,7 +113,7 @@ export function ReceiveForm({ products, suppliers: initialSuppliers, userId, isO
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="font-bold">Supplier</h2>
         {newSupplier ? (
           <div className="grid gap-2 sm:grid-cols-2">
@@ -140,7 +140,7 @@ export function ReceiveForm({ products, suppliers: initialSuppliers, userId, isO
         )}
       </div>
 
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="font-bold">Invoice photo</h2>
         {photoPreview && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -153,7 +153,7 @@ export function ReceiveForm({ products, suppliers: initialSuppliers, userId, isO
         </label>
       </div>
 
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="font-bold">Items delivered</h2>
         <ProductPicker products={products} onPick={add} />
         {lines.length > 0 && (

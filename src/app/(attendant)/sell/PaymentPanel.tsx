@@ -134,7 +134,7 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
         ))}
       </div>
 
-      <div className="space-y-4 rounded-card border border-line bg-card p-4">
+      <div className="space-y-4 rounded-card border border-line bg-card p-4 sm:p-6">
         {(method === "cash" || method === "split") && (
           <div className="space-y-2">
             <label htmlFor="cash" className="block font-semibold">
@@ -198,7 +198,7 @@ export function PaymentPanel({ lines, mode, totalPesewas, customers, isOwner, on
         )}
       </div>
 
-      <div className="space-y-3 rounded-card border border-line bg-card p-4">
+      <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         {!showDiscount ? (
           <button type="button" onClick={() => setShowDiscount(true)} className="min-h-11 font-semibold text-brand">
             {isOwner ? "Give a discount" : "Ask owner for a discount"}

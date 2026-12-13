@@ -89,10 +89,10 @@ export default async function AuditPage({ searchParams }: PageProps<"/owner/sett
   const hasMore = (data ?? []).length > PAGE_SIZE;
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/settings">Settings</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">Audit log</h1>
+        <h1 className="page-title">Audit log</h1>
         <p className="text-muted">Every sensitive change, who made it and when. Nobody can edit or delete these records.</p>
       </div>
 

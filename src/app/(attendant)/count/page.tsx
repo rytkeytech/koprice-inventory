@@ -12,9 +12,9 @@ export default async function CountListPage() {
   const { data } = await supabase.from("stock_counts").select("id, type, created_at, note").eq("status", "open").order("created_at");
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/my-day">My day</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Stock count</h1>
+      <h1 className="page-title">Stock count</h1>
       {!data?.length ? (
         <p className="rounded-card border border-dashed border-input bg-card p-6 text-center text-muted">No stock count is open right now.</p>
       ) : (

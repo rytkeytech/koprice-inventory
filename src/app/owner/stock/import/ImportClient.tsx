@@ -80,7 +80,7 @@ export function ImportClient({ categories }: { categories: string[] }) {
 
   return (
     <div className="space-y-4">
-      <ol className="space-y-3 rounded-card border border-line bg-card p-4">
+      <ol className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <li className="space-y-2">
           <p className="font-semibold">1. Download the template and fill it in</p>
           <a

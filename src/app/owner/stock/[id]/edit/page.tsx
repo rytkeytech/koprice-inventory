@@ -12,9 +12,9 @@ export default async function EditProductPage({ params }: PageProps<"/owner/stoc
   if (!product) notFound();
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
+    <section className="mx-auto max-w-2xl page-stack">
       <BackLink href={`/owner/stock/${id}`}>{product.name}</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Edit product</h1>
+      <h1 className="page-title">Edit product</h1>
       <ProductForm product={product} categories={categories} costPerUnit={costs.get(id) ?? null} />
     </section>
   );

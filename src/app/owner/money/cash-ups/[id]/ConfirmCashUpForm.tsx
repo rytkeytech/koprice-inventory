@@ -14,7 +14,7 @@ export function ConfirmCashUpForm({ id, expectedCash, amountHanded }: { id: stri
   const shortage = Math.round((expectedCash - (Number(amount) || 0)) * 100) / 100;
 
   return (
-    <div className="space-y-3 rounded-card border border-line bg-card p-4">
+    <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
       <h2 className="text-lg font-bold">Count the money</h2>
       <label className="block space-y-1">
         <span className="font-semibold">Amount you received (GH₵)</span>

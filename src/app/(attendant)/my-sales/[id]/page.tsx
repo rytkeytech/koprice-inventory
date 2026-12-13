@@ -23,7 +23,7 @@ export default async function MySalePage({ params }: PageProps<"/my-sales/[id]">
   const request = pending?.[0];
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/my-day">My day</BackLink>
       <SaleSummary receipt={receipt} />
 

@@ -36,14 +36,14 @@ export default async function CashUpsPage() {
   }
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/money">Money</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Cash-ups</h1>
+      <h1 className="page-title">Cash-ups</h1>
 
       {byAttendant.size > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[...byAttendant.values()].map((a) => (
-            <div key={a.name} className="rounded-card border border-line bg-card p-4">
+            <div key={a.name} className="rounded-card border border-line bg-card p-4 sm:p-6">
               <p className="font-bold">{a.name}</p>
               <p className="text-sm text-muted">{a.days} days closed</p>
               <p className={`mt-1 text-lg font-extrabold ${a.short > 0 ? "text-danger" : "text-brand"}`}>

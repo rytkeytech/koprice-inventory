@@ -20,10 +20,10 @@ export default async function StockPage() {
     .reduce((sum, p) => sum + p.stock_units * (costs.get(p.id) ?? 0), 0);
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Stock</h1>
+          <h1 className="page-title">Stock</h1>
           <p className="text-muted">
             {products.filter((p) => p.is_active).length} products · Stock value at cost{" "}
             <span className="font-bold text-ink">{formatMoney(stockValue)}</span>

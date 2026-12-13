@@ -41,7 +41,7 @@ export function StartCountForm({ products, lowStockDefault }: { products: Produc
       </div>
 
       {type === "spot" && (
-        <div className="space-y-3 rounded-card border border-line bg-card p-4">
+        <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="font-semibold">Products to count ({chosen.length})</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((s) => (

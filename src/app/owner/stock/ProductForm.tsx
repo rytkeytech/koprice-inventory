@@ -328,7 +328,7 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 rounded-card border border-line bg-card p-4">
+    <section className="space-y-4 rounded-card border border-line bg-card p-4 sm:p-6">
       <h2 className="text-lg font-bold text-ink">{title}</h2>
       {children}
     </section>

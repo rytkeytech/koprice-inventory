@@ -127,7 +127,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_360px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
       {scanning && (
         <BarcodeScanner
           onClose={() => setScanning(false)}
@@ -137,7 +137,8 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
         />
       )}
 
-      <section aria-label="Products" className="min-w-0 space-y-3">
+      <section aria-label="Products" className="min-w-0 space-y-4">
+        <h1 className="page-title">New sale</h1>
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -259,7 +260,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-3 gap-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {tiles.map((p) => (
                   <button
                     key={p.id}
@@ -294,7 +295,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
         )}
       </section>
 
-      <aside aria-label="Current sale" className="space-y-3 rounded-card border border-line bg-card p-4 md:sticky md:top-20 md:self-start">
+      <aside aria-label="Current sale" className="space-y-4 rounded-card border border-line bg-card p-5 lg:sticky lg:top-24 lg:self-start">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Current sale</h2>
           {lines.length > 0 && (
@@ -350,7 +351,7 @@ export function SellScreen({ products, categories, customers, shop, isOwner }: P
           type="button"
           disabled={lines.length === 0}
           onClick={() => setStep("payment")}
-          className="sticky bottom-24 h-[58px] w-full rounded-control bg-accent text-lg font-bold text-ink shadow-sm disabled:opacity-50 md:static"
+          className="sticky bottom-24 md:bottom-4 h-[58px] w-full rounded-control bg-accent text-lg font-bold text-ink shadow-sm disabled:opacity-50 lg:static"
         >
           Take payment · {formatMoney(totalPesewas / 100)}
         </button>

@@ -30,11 +30,11 @@ export default async function ExpensesPage() {
   const byCategory = thisMonth.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.category]: (acc[e.category] ?? 0) + Number(e.amount) }), {});
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/money">Money</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Expenses</h1>
+      <h1 className="page-title">Expenses</h1>
 
-      <div className="rounded-card border border-line bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <p className="text-muted">This month</p>
         <p className="text-3xl font-extrabold">{formatMoney(thisMonth.reduce((s, e) => s + Number(e.amount), 0))}</p>
         <p className="text-sm text-muted capitalize">
@@ -44,7 +44,7 @@ export default async function ExpensesPage() {
         </p>
       </div>
 
-      <div className="rounded-card border border-line bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="mb-3 text-lg font-bold">Add an expense</h2>
         <ExpenseForm userId={user?.id ?? ""} today={today} isOwner />
       </div>

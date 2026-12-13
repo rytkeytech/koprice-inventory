@@ -18,7 +18,7 @@ export function FinishCount({ countId, uncounted }: { countId: string; uncounted
     });
 
   return (
-    <div className="space-y-3 rounded-card border border-line bg-card p-4">
+    <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
       <h2 className="text-lg font-bold">Finish the count</h2>
       {uncounted > 0 && <p className="rounded-control bg-warning-bg p-3 text-warning">{uncounted} product(s) not counted yet. They will be left out.</p>}
       {choice === null ? (

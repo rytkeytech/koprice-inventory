@@ -32,10 +32,10 @@ export default async function OwnerCountPage({ params }: PageProps<"/owner/stock
   const short = counted.filter((i) => (i.difference_units ?? 0) < 0).length;
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
+    <section className="mx-auto max-w-2xl page-stack">
       <BackLink href="/owner/stock/counts">Stock counts</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">{sheet.type === "full" ? "Full count" : "Spot count"}</h1>
+        <h1 className="page-title">{sheet.type === "full" ? "Full count" : "Spot count"}</h1>
         <p className="text-muted">
           Started {formatDateTime(sheet.created_at)}
           {sheet.completed_at && ` · finished ${formatDateTime(sheet.completed_at)}`}

@@ -73,7 +73,7 @@ export function ReceiptView({ receipt, shop, onNewSale }: Props) {
         </dl>
       </div>
 
-      <div className="space-y-2 rounded-card border border-line bg-card p-4">
+      <div className="space-y-2 rounded-card border border-line bg-card p-4 sm:p-6">
         <label htmlFor="wa-phone" className="block font-semibold">
           Customer WhatsApp number (optional)
         </label>

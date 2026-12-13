@@ -28,8 +28,8 @@ export default async function ReceivePage() {
   ]);
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold text-brand">Receive goods</h1>
+    <section className="mx-auto max-w-2xl page-stack">
+      <h1 className="page-title">Receive goods</h1>
       <ReceiveForm products={products} suppliers={suppliers.data ?? []} userId={user?.id ?? ""} isOwner={user?.role === "owner"} />
 
       {recent.data && recent.data.length > 0 && (

@@ -43,21 +43,21 @@ export default async function CashUpPage({ params }: PageProps<"/owner/money/cas
   ];
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/owner/money/cash-ups">Cash-ups</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">{c.attendant?.full_name ?? "?"}</h1>
+        <h1 className="page-title">{c.attendant?.full_name ?? "?"}</h1>
         <p className="text-muted">
           {formatDate(c.business_date)} · closed {formatDateTime(c.created_at)}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-card border border-line bg-card p-4">
+        <div className="rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="text-sm text-muted">Expected cash</p>
           <p className="text-2xl font-extrabold">{formatMoney(c.expected_cash)}</p>
         </div>
-        <div className="rounded-card border border-line bg-card p-4">
+        <div className="rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="text-sm text-muted">Handed over ({c.handover_method === "momo" ? "MoMo" : "safe"})</p>
           <p className="text-2xl font-extrabold">{formatMoney(c.amount_handed)}</p>
           {c.momo_txn_id && <p className="text-sm text-muted">ID {c.momo_txn_id}</p>}

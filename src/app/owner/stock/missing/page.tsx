@@ -59,10 +59,10 @@ export default async function MissingStockPage({ searchParams }: PageProps<"/own
     .join("\n");
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/stock">Stock</BackLink>
       <div>
-        <h1 className="text-2xl font-bold text-brand">Missing stock</h1>
+        <h1 className="page-title">Missing stock</h1>
         <p className="text-muted">
           From completed stock counts, valued at cost price. {formatDate(r.from)} – {formatDate(r.to)}
         </p>
@@ -82,12 +82,12 @@ export default async function MissingStockPage({ searchParams }: PageProps<"/own
       </nav>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-card border border-line bg-card p-4">
+        <div className="rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="text-sm text-muted">Missing (at cost)</p>
           <p className={`text-3xl font-extrabold ${r.missing_value > 0 ? "text-danger" : "text-brand"}`}>{formatMoney(r.missing_value)}</p>
           <p className="text-sm text-muted">{r.counts} stock counts finished</p>
         </div>
-        <div className="rounded-card border border-line bg-card p-4">
+        <div className="rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="text-sm text-muted">Written off</p>
           <p className="text-2xl font-extrabold">{formatMoney(writeOffTotal)}</p>
           <p className="text-sm text-muted">
@@ -96,7 +96,7 @@ export default async function MissingStockPage({ searchParams }: PageProps<"/own
               .join(" · ") || "None"}
           </p>
         </div>
-        <div className="rounded-card border border-line bg-card p-4">
+        <div className="rounded-card border border-line bg-card p-4 sm:p-6">
           <p className="text-sm text-muted">Extra found</p>
           <p className="text-2xl font-extrabold">{formatMoney(r.extra_value)}</p>
         </div>

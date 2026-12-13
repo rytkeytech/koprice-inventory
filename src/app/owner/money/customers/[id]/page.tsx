@@ -26,12 +26,12 @@ export default async function CustomerPage({ params }: PageProps<"/owner/money/c
   const lines = [...(statement ?? [])].reverse();
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/money/customers">Customers</BackLink>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">{customer.name}</h1>
+          <h1 className="page-title">{customer.name}</h1>
           <p className="text-muted">
             {customer.phone ?? "No phone"} · {customer.type}
             {!customer.is_active && " · hidden"}
@@ -57,12 +57,12 @@ export default async function CustomerPage({ params }: PageProps<"/owner/money/c
 
       <div className="grid gap-4 lg:grid-cols-2">
         {balance > 0 && (
-          <div id="pay" className="space-y-3 rounded-card border border-line bg-card p-4">
+          <div id="pay" className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
             <h2 className="text-lg font-bold">Record a payment</h2>
             <RecordPaymentForm customer={{ id: customer.id, name: customer.name, phone: customer.phone, balance }} />
           </div>
         )}
-        <div className="space-y-3 rounded-card border border-line bg-card p-4">
+        <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
           <h2 className="text-lg font-bold">Details and credit limit</h2>
           <CustomerForm
             customer={{

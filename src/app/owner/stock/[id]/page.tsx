@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: PageProps<"/owner/stock/[i
   ];
 
   return (
-    <section className="space-y-4">
+    <section className="page-stack">
       <BackLink href="/owner/stock">Stock</BackLink>
 
       <div className="flex items-start gap-4">
@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/owner/stock/[i
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold text-brand">{product.name}</h1>
+          <h1 className="page-title">{product.name}</h1>
           <p className="text-muted">
             {[product.brand, product.barcode && `Barcode ${product.barcode}`].filter(Boolean).join(" · ") || "No brand or barcode"}
           </p>
@@ -147,7 +147,7 @@ export default async function ProductPage({ params }: PageProps<"/owner/stock/[i
 
 function Stat({ label, value, note, danger }: { label: string; value: string; note?: string; danger?: boolean }) {
   return (
-    <div className="rounded-card border border-line bg-card p-4">
+    <div className="rounded-card border border-line bg-card p-4 sm:p-6">
       <p className="text-sm text-muted">{label}</p>
       <p className={`text-xl font-extrabold ${danger ? "text-danger" : "text-ink"}`}>{value}</p>
       {note && <p className={`text-sm ${danger ? "font-semibold text-danger" : "text-muted"}`}>{note}</p>}

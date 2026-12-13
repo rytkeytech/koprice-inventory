@@ -30,8 +30,8 @@ export default async function AdjustPage() {
   return (
     <section className="mx-auto max-w-xl space-y-6">
       <BackLink href="/owner/stock">Stock</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Damaged, expired or missing</h1>
-      <div className="rounded-card border border-line bg-card p-4">
+      <h1 className="page-title">Damaged, expired or missing</h1>
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <StockProblemForm products={products} mode="owner" />
       </div>
 

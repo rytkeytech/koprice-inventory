@@ -54,9 +54,9 @@ export default async function MyDayPage() {
   ];
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <div>
-        <h1 className="text-2xl font-bold text-brand">My day</h1>
+        <h1 className="page-title">My day</h1>
         <p className="text-muted">{formatDate(day.business_date)}</p>
       </div>
 
@@ -66,7 +66,7 @@ export default async function MyDayPage() {
         </Link>
       )}
 
-      <div className="rounded-card border border-line bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <dl className="divide-y divide-line">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between py-3">

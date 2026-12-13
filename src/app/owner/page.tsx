@@ -38,45 +38,47 @@ export default async function OwnerHomePage() {
   ].filter(Boolean) as string[];
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-6 tabular-nums [overflow-wrap:anywhere]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand">Today</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Today</h1>
           <p className="text-muted">{formatDate(today)}</p>
         </div>
-        <Link href="/owner/summary" className="flex h-11 items-center gap-2 rounded-control border border-input bg-card px-3 text-sm font-semibold">
+        <Link href="/owner/summary" className="flex h-11 items-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
           <Share2 aria-hidden="true" className="size-4" /> End of day
         </Link>
       </div>
 
-      <div className="rounded-card border border-line bg-card p-4">
-        <p className="text-muted">Sales today</p>
-        <p className="text-4xl font-extrabold text-ink">{formatMoney(d.sales_total)}</p>
-        <p className="text-sm text-muted">
-          {d.sales_count} sales
-          {change !== null && (
-            <span className={change >= 0 ? "text-brand" : "text-danger"}>
-              {" "}
-              · {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% vs yesterday
-            </span>
-          )}
-        </p>
-        <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3 text-sm">
-          <Split label="Cash" value={d.cash} />
-          <Split label="MoMo" value={d.momo} />
-          <Split label="Credit" value={d.credit} />
-        </dl>
-        <p className="mt-3 border-t border-line pt-3">
-          Profit today <strong className="text-lg text-brand">{formatMoney(d.profit)}</strong>
-          {d.lines_without_cost > 0 && <span className="block text-sm text-warning">Some items sold have no cost price, so profit looks higher than it is.</span>}
-        </p>
-      </div>
+      <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+        <div className="flex flex-col justify-center rounded-card bg-brand-dark p-5 text-white shadow-sm sm:p-7">
+          <p className="text-white/80">Sales today</p>
+          <p className="my-1 text-3xl font-bold tracking-tight sm:text-4xl">{formatMoney(d.sales_total)}</p>
+          <p className="text-sm text-white/80">
+            {d.sales_count} sales
+            {change !== null && (
+              <span className={change >= 0 ? "text-emerald-200" : "text-rose-200"}>
+                {" "}
+                · {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% vs yesterday
+              </span>
+            )}
+          </p>
+          <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-sm">
+            <Split label="Cash" value={d.cash} />
+            <Split label="MoMo" value={d.momo} />
+            <Split label="Credit" value={d.credit} />
+          </dl>
+          <p className="mt-5 border-t border-white/20 pt-4">
+            Profit today <strong className="text-lg text-emerald-200">{formatMoney(d.profit)}</strong>
+            {d.lines_without_cost > 0 && <span className="block text-sm text-amber-200">Some items sold have no cost price, so profit looks higher than it is.</span>}
+          </p>
+        </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Alert href="/owner/approvals" icon={ClipboardCheck} tone={waiting > 0 ? "accent" : "ok"} title={waiting > 0 ? `${waiting} waiting for you` : "Nothing waiting"} note={waiting > 0 ? [d.pending.requests && `${d.pending.requests} requests`, d.pending.deliveries && `${d.pending.deliveries} deliveries`, d.pending.cash_ups && `${d.pending.cash_ups} cash-ups`, d.pending.expenses && `${d.pending.expenses} expenses`].filter(Boolean).join(", ") : "Approvals"} />
-        <Alert href="/owner/stock/missing" icon={SearchX} tone={(m?.missing_value ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.missing_value ?? 0)} missing stock`} note="Last 30 days, from stock counts" />
-        <Alert href="/owner/stock" icon={PackageX} tone={d.low_stock > 0 ? "accent" : "ok"} title={`${d.low_stock} low stock`} note="Products to reorder" />
-        <Alert href="/owner/money/cash-ups" icon={Wallet} tone={(m?.shortages ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.shortages ?? 0)} cash short`} note="Last 30 days" />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+          <Alert href="/owner/approvals" icon={ClipboardCheck} tone={waiting > 0 ? "accent" : "ok"} title={waiting > 0 ? `${waiting} waiting for you` : "Nothing waiting"} note={waiting > 0 ? [d.pending.requests && `${d.pending.requests} requests`, d.pending.deliveries && `${d.pending.deliveries} deliveries`, d.pending.cash_ups && `${d.pending.cash_ups} cash-ups`, d.pending.expenses && `${d.pending.expenses} expenses`].filter(Boolean).join(", ") : "Approvals"} />
+          <Alert href="/owner/stock/missing" icon={SearchX} tone={(m?.missing_value ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.missing_value ?? 0)} missing stock`} note="Last 30 days, from stock counts" />
+          <Alert href="/owner/stock" icon={PackageX} tone={d.low_stock > 0 ? "accent" : "ok"} title={`${d.low_stock} low stock`} note="Products to reorder" />
+          <Alert href="/owner/money/cash-ups" icon={Wallet} tone={(m?.shortages ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.shortages ?? 0)} cash short`} note="Last 30 days" />
+        </div>
       </div>
 
       {signals.length > 0 && (
@@ -135,7 +137,7 @@ export default async function OwnerHomePage() {
 function Split({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-muted">{label}</dt>
+      <dt className="text-white/75">{label}</dt>
       <dd className="font-bold">{formatMoney(value)}</dd>
     </div>
   );
@@ -161,11 +163,11 @@ function Alert({
   };
   const iconStyles = { ok: "text-brand", accent: "text-warning", danger: "text-danger" };
   return (
-    <Link href={href} className={`flex min-h-16 items-center gap-3 rounded-card border px-4 py-3 ${styles[tone]}`}>
+    <Link href={href} className={`flex min-h-16 items-center gap-3 rounded-card border px-4 py-3 transition-shadow hover:shadow-md ${styles[tone]}`}>
       {tone === "ok" ? <CheckCircle2 aria-hidden="true" className="size-6 text-brand" /> : <Icon aria-hidden="true" className={`size-6 ${iconStyles[tone]}`} />}
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{title}</span>
-        <span className="block truncate text-sm text-muted">{note}</span>
+        <span className="block text-sm text-muted">{note}</span>
       </span>
       <ChevronRight aria-hidden="true" className="size-5 text-muted" />
     </Link>

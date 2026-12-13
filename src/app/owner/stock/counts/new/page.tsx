@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Start a count" };
 export default async function NewCountPage() {
   const [products, settings] = await Promise.all([getProducts({ activeOnly: true }), getShopSettings()]);
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="mx-auto max-w-xl page-stack">
       <BackLink href="/owner/stock/counts">Stock counts</BackLink>
-      <h1 className="text-2xl font-bold text-brand">Start a stock count</h1>
+      <h1 className="page-title">Start a stock count</h1>
       <StartCountForm products={products} lowStockDefault={settings.low_stock_default} />
     </section>
   );
