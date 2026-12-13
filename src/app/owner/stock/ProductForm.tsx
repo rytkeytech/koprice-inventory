@@ -134,31 +134,27 @@ export function ProductForm({ product, costPerUnit, categories }: Props) {
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <Card title="Product">
-        <div className="flex items-center gap-4">
-          {form.photo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={form.photo_url} alt="Product photo" className="size-20 shrink-0 rounded-control object-cover" />
-          ) : (
-            <span className="flex size-20 shrink-0 items-center justify-center rounded-control bg-bg text-muted">
-              <Camera aria-hidden="true" className="size-7" />
-            </span>
-          )}
-          <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-            <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-brand px-3 text-sm font-semibold text-white focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
-              <ImagePlus aria-hidden="true" className="size-5" />
-              Choose photo
-              <input type="file" accept="image/*" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
-            </label>
-            <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-input px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand">
-              <Camera aria-hidden="true" className="size-5" />
-              Take photo
-              <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
-            </label>
-            {form.photo_url && (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {form.photo_url && (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={form.photo_url} alt="Product photo" className="size-20 rounded-control object-cover" />
               <button type="button" disabled={uploading || saving} onClick={() => set("photo_url", "")} className="min-h-11 px-2 text-sm font-semibold text-danger">
                 Remove
               </button>
-            )}
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2 sm:flex-1">
+            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-1 text-sm font-semibold text-white focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2">
+              <ImagePlus aria-hidden="true" className="size-5" />
+              Photos
+              <input type="file" accept="image/*" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
+            </label>
+            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-input px-1 text-sm font-semibold focus-within:ring-2 focus-within:ring-brand">
+              <Camera aria-hidden="true" className="size-5" />
+              Camera
+              <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={uploading || saving} onChange={pickPhoto} />
+            </label>
           </div>
         </div>
         {uploading && (
