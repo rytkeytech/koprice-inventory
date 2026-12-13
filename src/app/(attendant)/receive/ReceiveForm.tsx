@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, CheckCircle2, LoaderCircle, Minus, Plus, Trash2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { Camera, CheckCircle2, ImageIcon, LoaderCircle, Minus, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
 import { ProductPicker } from "@/components/ProductPicker";
 import { FormAlert } from "@/components/ui/form";
 import type { Product } from "@/lib/catalogue";
@@ -32,6 +32,9 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
   const [newSupplier, setNewSupplier] = useState<{ name: string; phone: string } | null>(null);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (photoPreview) return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
   const [uploading, setUploading] = useState(false);
   const [lines, setLines] = useState<Line[]>(() => {
     const product = products.find((p) => p.id === selected);
@@ -86,7 +89,8 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
     startSaving(async () => {
       let sid: string | null = supplierId || null;
       if (newSupplier) {
-        const s = await addSupplier(newSupplier.name, newSupplier.phone);
+        const s = await addSupplier(newSupplier.name, newSupplier.phone).catch(() => null);
+        if (!s) return setError("Could not confirm the supplier. Check your connection and try again.");
         if (!s.ok) return setError(s.error);
         setSuppliers((list) => [...list, { id: s.id, name: s.name }]);
         setSupplierId(s.id);
@@ -105,7 +109,8 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
         photoPath,
         note,
         clientRef,
-      });
+      }).catch(() => null);
+      if (!result) return setError("Could not confirm the delivery. Check your connection and save again without changing the items.");
       if (!result.ok) return setError(result.error);
       setDone(result);
       setSupplierId("");
@@ -256,11 +261,25 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photoPreview} alt="Invoice" className="max-h-64 rounded-control object-contain" />
           )}
-          <label className="flex h-14 cursor-pointer items-center justify-center gap-2 rounded-control border border-input font-semibold">
-            {uploading ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : <Camera aria-hidden="true" className="size-5" />}
-            {photoPath ? "Retake photo" : "Take photo of invoice"}
-            <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={uploading} onChange={(e) => onPhoto(e.target.files?.[0])} />
-          </label>
+          {uploading ? (
+            <p role="status" className="flex h-12 items-center justify-center gap-2">
+              <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> Uploading invoice…
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              {(["Photos", "Camera"] as const).map((source) => {
+                const Icon = source === "Camera" ? Camera : ImageIcon;
+                return (
+                  <label key={source} className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-input font-semibold focus-within:ring-2 focus-within:ring-brand">
+                    <Icon aria-hidden="true" className="size-5" />
+                    {source}
+                    <input type="file" accept="image/*" capture={source === "Camera" ? "environment" : undefined}
+                      className="sr-only" onChange={(e) => onPhoto(e.target.files?.[0])} />
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <label className="block space-y-1">
