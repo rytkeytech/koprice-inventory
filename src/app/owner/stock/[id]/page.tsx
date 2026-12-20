@@ -1,7 +1,8 @@
+import { ProductThumbnail } from "@/components/ProductThumbnail";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ImageOff, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { getCosts, getProduct, getShopSettings } from "@/lib/catalogue";
 import { formatDateTime } from "@/lib/dates";
@@ -61,14 +62,7 @@ export default async function ProductPage({ params }: PageProps<"/owner/stock/[i
       </div>
 
       <div className="flex items-start gap-4">
-        {product.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.photo_url} alt="" className="size-20 shrink-0 rounded-card object-cover" />
-        ) : (
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-card bg-card text-muted">
-            <ImageOff aria-hidden="true" className="size-7" />
-          </span>
-        )}
+        <ProductThumbnail product={product} large />
         <div className="min-w-0 flex-1">
           <h1 className="page-title">{product.name}</h1>
           <p className="text-muted">

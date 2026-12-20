@@ -273,6 +273,7 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
                       onClick={() => add(o)}
                       className="flex min-h-16 flex-col items-start justify-center rounded-control border border-line bg-card px-3 py-2 text-left hover:border-brand"
                     >
+                      <ProductThumbnail product={o.product} />
                       <span className="line-clamp-2 text-sm leading-tight font-semibold">
                         {o.product.name}
                         {o.packId && ` (${o.label})`}
