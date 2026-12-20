@@ -73,7 +73,7 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
   }, [products, showHidden, lowStockDefault]);
 
   const start = Math.min(page, Math.max(0, Math.ceil(visible.length / PAGE_SIZE) - 1)) * PAGE_SIZE;
-  const controls = "flex h-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 px-2 sm:px-3 font-medium shadow-xs hover:bg-zinc-50";
+  const controls = "flex h-11 items-center justify-center gap-2 rounded-lg border border-line px-2 sm:px-3 font-medium shadow-xs hover:bg-bg";
   const columns = "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] sm:items-center sm:gap-3";
   return (
     <div ref={toolbar} tabIndex={-1} className="scroll-mt-16 text-sm">
@@ -89,10 +89,10 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 max-sm:mt-2 max-sm:basis-full">
           <label className="relative min-w-0 flex-1">
-            <Search aria-hidden className="absolute top-3 left-3 size-4 text-zinc-500" />
+            <Search aria-hidden className="absolute top-3 left-3 size-4 text-muted" />
             <input type="search" aria-label="Search by name, brand or barcode" placeholder="Search"
               value={query} onChange={e => { setQuery(e.target.value); setPage(0); }}
-              className="h-11 w-full rounded-lg border border-zinc-200 pr-2 pl-9 text-base shadow-xs sm:text-sm" />
+              className="h-11 w-full rounded-lg border border-line pr-2 pl-9 text-base shadow-xs sm:text-sm" />
           </label>
           <button className={controls+" bg-success-bg text-brand"} aria-label="Scan barcode" onClick={()=>setScan(true)}><ScanBarcode size={20}/></button>
           {scan && <BarcodeScanner onClose={()=>setScan(false)} onDetected={code=>{
@@ -117,7 +117,7 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
       <div className="flex gap-2 overflow-x-auto px-3 pb-3 sm:px-6">
         {[{id:"",name:"All"}, ...categories.filter(c=>c.is_active && !c.parent_id)].map(c=>(
           <button key={c.id} aria-pressed={categoryId===c.id} onClick={()=>{setCategoryId(c.id);setPage(0)}}
-            className="min-h-10 shrink-0 rounded-full border border-line px-4 font-medium aria-pressed:bg-brand aria-pressed:text-white">{c.name}</button>
+            className="min-h-10 shrink-0 rounded-full border border-line px-4 font-medium aria-pressed:bg-accent aria-pressed:text-slate-950">{c.name}</button>
         ))}
       </div>
       {filtersOpen && (
@@ -129,17 +129,17 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
           </label>
         </div>
       )}
-      <div className="hidden border-y border-zinc-200 bg-zinc-50 py-2.5 pr-20 pl-6 text-xs font-medium text-zinc-600 sm:block">
+      <div className="hidden border-y border-line bg-bg py-2.5 pr-20 pl-6 text-xs font-medium text-muted sm:block">
         <div className={columns}><span>Product</span><span>In stock</span><span>Retail price</span><span>Status</span></div>
       </div>
-      <ul className="divide-y divide-zinc-100 max-sm:border-t max-sm:border-zinc-200">
+      <ul className="divide-y divide-line max-sm:border-t max-sm:border-line">
         {visible.slice(start, start + PAGE_SIZE).map(p => {
           const out = p.stock_units <= 0;
           const low = isLowStock(p.stock_units, p.reorder_level, lowStockDefault);
           const category = names.get(p.category_id ?? "");
           const units = formatStock(p.stock_units, p.base_unit_name, p.packs);
           return (
-            <li key={p.id} className="flex items-center gap-2 px-3 hover:bg-zinc-50 sm:gap-4 sm:px-6">
+            <li key={p.id} className="flex items-center gap-2 px-3 hover:bg-bg sm:gap-4 sm:px-6">
               <Link prefetch={false} href={`/owner/stock/${p.id}`}
                 className={columns + " grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,30%)] items-center gap-2 py-3 [overflow-wrap:anywhere]"}>
                 <span className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -148,15 +148,15 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
 
                     <span className="block font-medium">{p.name}{!p.is_active && " (hidden)"}</span>
                     <span className="text-xs text-muted sm:hidden">{formatMoney(p.retail_price)} · {p.base_unit_name}</span>
-                    <span className="hidden truncate text-xs text-zinc-500 sm:block">{[category, p.brand || p.barcode].filter(Boolean).join(" · ")}</span>
+                    <span className="hidden truncate text-xs text-muted sm:block">{[category, p.brand || p.barcode].filter(Boolean).join(" · ")}</span>
                   </span>
                 </span>
                 <span className="max-sm:text-right max-sm:font-semibold">{units}
-                  <span className={"block text-xs sm:hidden "+(out?"text-danger":low?"text-warning":"text-brand")}>{out?"Sold out":low?"Low":"In stock"}</span>
+                  <span className={"block text-xs sm:hidden "+(out?"text-danger":low?"text-warning":"text-info")}>{out?"Sold out":low?"Low":"In stock"}</span>
                 </span>
                 <span className="hidden font-medium sm:block">{formatMoney(p.retail_price)}</span>
                 <span className="hidden sm:block">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-xs font-medium">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-2 py-0.5 text-xs font-medium">
                     <span className={"size-2 rounded-full " + (out ? "bg-rose-500" : low ? "bg-amber-500" : "bg-emerald-500")} />
                     {out ? "Out of stock" : low ? "Low stock" : "In stock"}
                   </span>
@@ -172,8 +172,8 @@ export function StockList({ initialLevel, products, categories, lowStockDefault 
           );
         })}
       </ul>
-      {!visible.length && <p className="p-8 text-center text-zinc-500">No products match.</p>}
-      <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-4 py-3 sm:px-6">
+      {!visible.length && <p className="p-8 text-center text-muted">No products match.</p>}
+      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3 sm:px-6">
         <span aria-live="polite">{visible.length ? start + 1 : 0}–{Math.min(start + PAGE_SIZE, visible.length)} of {visible.length} products</span>
         <div className="flex gap-2">
           <button className={controls + " disabled:opacity-40"} aria-label="Previous page" disabled={!start} onClick={() => changePage(start / PAGE_SIZE - 1)}><ChevronLeft size={16} /></button>

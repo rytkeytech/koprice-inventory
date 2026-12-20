@@ -13,7 +13,7 @@ type Props = {
 export function ProductThumbnail({ product, wide, large }: Props) {
   const [failed, setFailed] = useState<string>();
   const photo = product.photo_url?.trim();
-  const size = wide ? "h-20 w-full" : large ? "size-20" : "size-12";
+  const size = wide ? "h-28 w-full" : large ? "size-20" : "size-12";
   return (
     <span className={size + " grid shrink-0 place-items-center overflow-hidden rounded-lg bg-white"}>
       {photo && photo !== failed ? (

@@ -4,10 +4,10 @@ import { useState } from "react";
 import { formatMoney } from "@/lib/money";
 import type { DailyPoint } from "@/lib/report-types";
 
-// Series colours: brand green (retail) and accent orange (wholesale).
+// Series colours: blue (retail) and accent orange (wholesale).
 // Checked with the dataviz palette validator: colour-blind safe as a pair.
 // Orange is low-contrast on white, so a legend and table view are always shown.
-const RETAIL = "#166534";
+const RETAIL = "#497bc1";
 const WHOLESALE = "#f59e0b";
 const PLOT_HEIGHT = 180;
 

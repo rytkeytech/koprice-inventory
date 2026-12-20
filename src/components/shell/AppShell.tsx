@@ -15,9 +15,9 @@ type AppShellProps = {
 export function AppShell({ variant, children }: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col md:pl-24 lg:pl-56">
-      <header className={variant === "owner" ? "sticky top-0 z-30 bg-[#073e34] text-white [&_.text-muted]:text-white [&_.text-muted:hover]:text-brand" : "sticky top-0 z-30 border-b border-line bg-card"}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 lg:justify-between lg:px-8">
-          <Logo size={34} wordmarkClassName="hidden min-[440px]:flex" className={variant === "owner" ? "light-logo shrink-0 lg:hidden" : "shrink-0 lg:hidden"} />
+      <header className="sticky top-0 z-30 bg-[#101d34] text-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2 sm:px-4 lg:justify-between lg:px-8">
+          <Logo size={34} wordmarkClassName="hidden min-[380px]:flex" className="light-logo shrink-0 lg:hidden" />
           <span className="hidden items-center gap-3 text-sm font-semibold lg:flex"><span className="h-5 w-1 rounded-full bg-accent" />{variant === "owner" ? "Owner dashboard" : "Sales counter"}</span>
           <Suspense fallback={<div className="h-10 w-28" />}>
             <HeaderUser variant={variant} />

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#087456",
+  themeColor: "#101d34",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -34,7 +34,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GH" className={`${outfit.variable} h-full antialiased`}>
+    <html suppressHydrationWarning lang="en-GH" className={`${outfit.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html:
+          'try{if(localStorage.getItem("koprice-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}'
+        }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );

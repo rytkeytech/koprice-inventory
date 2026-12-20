@@ -53,34 +53,34 @@ export default async function OwnerHomePage() {
       </div>
 
       <div className="space-y-4">
-        <div className="flex flex-col justify-center rounded-2xl bg-[#075443] p-5 text-white shadow-sm sm:p-7">
+        <div className="flex flex-col justify-center rounded-2xl sales-ticket p-5 text-[#111c31] shadow-sm sm:p-7">
           <div className="flex items-center justify-between">Sales today
-            <Link href="/owner/settings/audit" className="flex items-center gap-2 text-amber-200"><History size={17}/> Activity</Link>
+            <Link href="/owner/settings/audit" className="flex items-center gap-2 text-[#111c31]"><History size={17}/> Activity</Link>
           </div>
           <p className="my-2 text-3xl font-bold tracking-tight sm:text-4xl">{formatMoney(d.sales_total)}</p>
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-[#25344b]">
             {d.sales_count} sales
             {change !== null && (
-              <span className={change >= 0 ? "text-emerald-200" : "text-rose-200"}>
+              <span className={change >= 0 ? "text-[#111c31]" : "text-[#761327]"}>
                 {" "}
                 · {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% vs yesterday
               </span>
             )}
           </p>
-          <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-sm">
+          <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-dashed border-slate-900/30 pt-3 text-sm">
             <Split label="Cash" value={d.cash} />
             <Split label="MoMo" value={d.momo} />
             <Split label="Credit" value={d.credit} />
           </dl>
-          <p className="mt-5 border-t border-white/20 pt-4">
-            Profit today <strong className="text-lg text-emerald-200">{formatMoney(d.profit)}</strong>
-            {d.lines_without_cost > 0 && <span className="block text-sm text-amber-200">Some items sold have no cost price, so profit looks higher than it is.</span>}
+          <p className="mt-3 border-t border-dashed border-slate-900/30 pt-2">
+            Profit today <strong className="text-lg text-[#111c31]">{formatMoney(d.profit)}</strong>
+            {d.lines_without_cost > 0 && <span className="block text-sm text-[#111c31]">Some items sold have no cost price, so profit looks higher than it is.</span>}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-sm font-semibold sm:text-base">
-          <Link href="/sell" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#006548] text-white"><ShoppingCart size={18}/> New sale</Link>
-          <Link href="/receive" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffcf62] text-ink"><PackagePlus size={18}/> Receive stock</Link>
+          <Link href="/sell" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent text-slate-950"><ShoppingCart size={18}/> New sale</Link>
+          <Link href="/receive" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#223554] text-white"><PackagePlus size={18}/> Receive stock</Link>
         </div>
         <Suspense fallback={<Link href="/owner/stock">View stock</Link>}><Restock /></Suspense>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -146,7 +146,7 @@ export default async function OwnerHomePage() {
 function Split({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-white/75">{label}</dt>
+      <dt className="text-[#25344b]">{label}</dt>
       <dd className="font-bold">{formatMoney(value)}</dd>
     </div>
   );

@@ -295,12 +295,16 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
                     type="button"
                     disabled={p.stock_units <= 0}
                     onClick={() => add(optionByKey.get(`${p.id}:unit`)!)}
-                    className="flex flex-col overflow-hidden rounded-control border border-line bg-card text-left hover:border-brand disabled:opacity-40"
+                    className="flex flex-col overflow-hidden rounded-card border border-line bg-card p-2 text-left shadow-sm hover:border-brand disabled:opacity-60"
                   >
                     <ProductThumbnail product={p} wide />
-                    <span className="p-2">
+                    <span className="w-full flex-1 py-2">
                       <span className="line-clamp-2 text-sm leading-tight font-semibold">{p.name}</span>
                       <span className="block font-bold text-brand">{formatMoney(priceOf(optionByKey.get(`${p.id}:unit`)!, mode, 1))}</span>
+                    </span>
+                    <span className="flex w-full items-center justify-between gap-1 text-xs font-medium text-muted">
+                      {p.stock_units > 0 ? formatStock(p.stock_units, p.base_unit_name, p.packs) : "Sold out"}
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-slate-950"><Plus size={18} /></span>
                     </span>
                   </button>
                 ))}

@@ -5,21 +5,21 @@
 @theme {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #087456;
-  --color-brand-dark: #064b3e;
-  --color-accent: #f59e0b;
-  --color-ink: #18181b;
-  --color-muted: #52525b;
-  --color-bg: #f7f7f8;
+  --color-brand: #9d4008;
+  --color-brand-dark: #101d34;
+  --color-accent: #ff963e;
+  --color-ink: #192438;
+  --color-muted: #526178;
+  --color-bg: #f2f4f8;
   --color-card: #ffffff;
-  --color-line: #e4e4e7;
-  --color-input: #d4d4d8;
+  --color-line: #dce2ec;
+  --color-input: #bac5d5;
   --color-danger: #b91c1c;
   --color-warning: #9a5b00;
   --color-warning-bg: #fdf1dc;
   --color-info: #1e4f8a;
   --color-info-bg: #e3edf8;
-  --color-success-bg: #e3f6ef;
+  --color-success-bg: #ffeddd;
 
   --radius-card: 12px;
   --radius-control: 8px;
@@ -108,25 +108,41 @@ a:has(> .link-pending) {
 }
 
 .shop-panel {
-  background: radial-gradient(ellipse at 100% 100%, #14785c, transparent 70%),
-    linear-gradient(125deg, #052f2b, #064b3e);
+  background: radial-gradient(ellipse at 100% 100%, #233858, transparent 70%),
+    linear-gradient(125deg, #0b1426, #101d34);
 }
 
 .light-logo .text-brand { color: white; }
-.light-logo .text-muted { color: #acf0d6; }
+.light-logo .text-muted { color: #bdd2ef; }
 
 
-@layer utilities {
-  :is(button, a).bg-brand.text-white {
-    background-color: var(--color-ink);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
-  }
-
-  :is(button:enabled, a).bg-brand.text-white:hover {
-    background-color: #3f3f46;
-  }
-
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand: #ffac69;
+  --color-ink: #f2f5fb;
+  --color-muted: #b1c0d9;
+  --color-bg: #0b1426;
+  --color-card: #15233c;
+  --color-line: #283954;
+  --color-input: #465b7b;
+  --color-success-bg: #382e31;
+  --color-danger: #ff9292;
+  --color-warning: #ffbd72;
+  --color-warning-bg: #422d21;
+  --color-info: #b7d3ff;
+  --color-info-bg: #233959;
 }
+
+html[data-theme="dark"] .theme-switch svg:first-child,
+html:not([data-theme="dark"]) .theme-switch svg:last-child { display: none; }
+.sales-ticket { background: linear-gradient(115deg,#ffb66e,#ff923d); }
+.bg-brand.text-white, .bg-accent.text-ink {
+  background-color: var(--color-accent);
+  color: #101d34;
+}
+.bg-brand.text-white:hover { background-color: #ffae69; }
+.bg-danger.text-white { background-color: #b91c1c; }
+.theme-switch:focus-visible, header :focus-visible, nav[aria-label="Main"] :focus-visible { outline-color: #ffba73; }
 
 @layer components {
   main :is(input, select, textarea).border-input {
@@ -171,7 +187,7 @@ a:has(> .link-pending) {
   gap: 8px;
 }
 .stock-stats > * {
-  background: white;
+  background: var(--color-card);
   border: 1px solid var(--color-line);
   border-radius: 14px;
   padding: 12px;
@@ -179,11 +195,10 @@ a:has(> .link-pending) {
   font-size: 14px;
   font-weight: 500;
 }
-.stock-stats b { display: block; font-size: 24px; line-height: 1.25; }
-.stock-stats > :nth-child(2) { background: #fff4db; color: #894800; border-color: #f3e6c6; }
-.stock-stats > :nth-child(3) { background: #ffebe8; color: #ac342c; border-color: #f7deda; }
-.stock-stats > a:first-child, .stock-stats > [aria-pressed=true]:first-child { background: #006548; color: white; }
-.stock-stats > [aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor; }
+.stock-stats b { display: block; font-size: 26px; line-height: 1.25; }
+.stock-stats > :nth-child(2) b { color: var(--color-brand); }
+.stock-stats > :nth-child(3) b { color: var(--color-danger); }
+.stock-stats > [aria-pressed=true] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 @media (max-width: 380px) {
   .stock-stats > * { padding: 9px 6px; font-size: 13px; }
 }
