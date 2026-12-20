@@ -6,7 +6,7 @@ import { categoryScope } from "@/lib/category-tree";
 import { CategoryPicker } from "@/components/CategoryPicker";
 
 import { Minus, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import type { Category, Product } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/money";
@@ -18,16 +18,6 @@ import { useOfflineSales } from "./OfflineSales";
 import { reservedUnits, saleTotal, type CashSale } from "@/lib/offline-sales";
 import { ReceiptView } from "./ReceiptView";
 import { optionsFor, priceOf, type CartLine, type SellCustomer, type SellOptionView } from "@/lib/sell-options";
-
-// Match the tablet grid's md breakpoint without building hidden tiles on phones.
-const tabletQuery = "(min-width: 48rem)";
-function subscribeTablet(notify: () => void) {
-  const media = window.matchMedia(tabletQuery);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-}
-const isTablet = () => window.matchMedia(tabletQuery).matches;
-const serverSnapshot = () => false;
 
 type Props = {
   staff: string;
@@ -121,8 +111,8 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
       .slice(0, 20);
   }, [products, q]);
   const quickSell = useMemo(() => options.filter((o) => o.quickSell && o.product.stock_units >= o.unitsPerPack), [options]);
-  const browse = useSyncExternalStore(subscribeTablet, isTablet, serverSnapshot);
-  const tiles = useMemo(() => !browse ? [] : scope ? products.filter((p) => scope.has(p.category_id ?? "")) : products, [browse, scope, products]);
+  const [limit, setLimit] = useState(18);
+  const tiles = useMemo(() => scope ? products.filter((p) => scope.has(p.category_id ?? "")) : products, [scope, products]);
 
   const newSale = () => {
     setCart([]);
@@ -294,11 +284,11 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
               </div>
             )}
 
-            {/* Tablet: browse all products by category. */}
-            {browse && <div className="space-y-3">
-              <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} filter />
+
+            <div className="space-y-3">
+              <CategoryPicker categories={categories} value={categoryId} onChange={id=>{setCategoryId(id);setLimit(18)}} filter />
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {tiles.map((p) => (
+                {tiles.slice(0,limit).map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -314,18 +304,18 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
                   </button>
                 ))}
               </div>
-            </div>}
-
-            {quickSell.length === 0 && (
-              <p className="rounded-card border border-dashed border-input bg-card p-4 text-center text-muted md:hidden">
-                Search or scan to add products.
-              </p>
-            )}
+              {tiles.length > limit && <button type="button" className="min-h-12 w-full font-semibold text-brand" onClick={()=>setLimit(limit+18)}>Show more products</button>}
+            </div>
           </>
+        )}
+        {lines.length > 0 && (
+          <a href="#cart" className="sticky bottom-24 z-10 flex min-h-12 items-center justify-between rounded-xl bg-brand px-4 font-semibold text-white shadow-md md:bottom-4 lg:hidden">
+            View sale <span>{formatMoney(totalPesewas / 100)} →</span>
+          </a>
         )}
       </section>
 
-      <aside aria-label="Current sale" className="space-y-4 rounded-card border border-line bg-card p-5 lg:sticky lg:top-24 lg:self-start">
+      <aside id="cart" aria-label="Current sale" className="scroll-mt-20 space-y-4 rounded-card border border-line bg-card p-5 lg:sticky lg:top-24 lg:self-start">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Current sale</h2>
           {lines.length > 0 && (

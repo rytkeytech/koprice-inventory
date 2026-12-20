@@ -1,5 +1,5 @@
 import Link from "@/components/shell/ActionLink";
-import { House, LogOut, Settings, ShoppingCart } from "lucide-react";
+import { House, LogOut, Settings, Plus } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -22,8 +22,8 @@ export async function HeaderUser({ variant }: { variant: "attendant" | "owner" }
 
       {/* The owner can also use the selling screens; give a way back and forth. */}
       {isOwner && variant === "owner" && (
-        <Link href="/sell" className="mr-1 flex h-10 items-center gap-1.5 rounded-control bg-ink px-3 text-sm font-medium text-white">
-          <ShoppingCart aria-hidden="true" className="size-5" /> Sell
+        <Link href="/owner/stock/new" className="mr-1 flex h-10 items-center gap-1.5 rounded-control bg-white px-2 text-sm font-semibold text-ink">
+          <Plus aria-hidden="true" className="size-4" /> New product
         </Link>
       )}
       {isOwner && variant === "attendant" && (

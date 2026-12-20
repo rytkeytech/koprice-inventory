@@ -164,3 +164,26 @@ a:has(> .link-pending) {
     }
   }
 }
+
+.stock-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.stock-stats > * {
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+}
+.stock-stats b { display: block; font-size: 24px; line-height: 1.25; }
+.stock-stats > :nth-child(2) { background: #fff4db; color: #894800; border-color: #f3e6c6; }
+.stock-stats > :nth-child(3) { background: #ffebe8; color: #ac342c; border-color: #f7deda; }
+.stock-stats > a:first-child, .stock-stats > [aria-pressed=true]:first-child { background: #006548; color: white; }
+.stock-stats > [aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor; }
+@media (max-width: 380px) {
+  .stock-stats > * { padding: 9px 6px; font-size: 13px; }
+}

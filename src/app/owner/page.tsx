@@ -1,6 +1,9 @@
+import { Suspense } from "react";
+import { Restock } from "./Restock";
+import { ShoppingCart, PackagePlus, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/shell/ActionLink";
-import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardCheck, HandCoins, PackageX, SearchX, Share2, Wallet } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardCheck, HandCoins, SearchX, Share2, Wallet } from "lucide-react";
 import { accraDateDaysAgo, formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { percentChange } from "@/lib/periods";
@@ -38,10 +41,10 @@ export default async function OwnerHomePage() {
   ].filter(Boolean) as string[];
 
   return (
-    <section className="space-y-6 tabular-nums [overflow-wrap:anywhere]">
+    <section className="space-y-4 tabular-nums [overflow-wrap:anywhere]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="page-title">Today</h1>
+          <h1 className="page-title">Home</h1>
           <p className="text-muted">{formatDate(today)}</p>
         </div>
         <Link href="/owner/summary" className="flex h-11 items-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
@@ -49,14 +52,11 @@ export default async function OwnerHomePage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/receive" className="rounded-control bg-brand p-3 text-center font-semibold text-white hover:bg-brand-dark">+ Add stock</Link>
-        <Link href="/owner/stock/new" className="rounded-control border border-input bg-card p-3 text-center font-semibold text-brand">+ New product</Link>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
-        <div className="flex flex-col justify-center rounded-card bg-ink p-5 text-white shadow-sm sm:p-7">
-          <p className="text-white/80">Sales today</p>
+      <div className="space-y-4">
+        <div className="flex flex-col justify-center rounded-2xl bg-[#075443] p-5 text-white shadow-sm sm:p-7">
+          <div className="flex items-center justify-between">Sales today
+            <Link href="/owner/settings/audit" className="flex items-center gap-2 text-amber-200"><History size={17}/> Activity</Link>
+          </div>
           <p className="my-2 text-3xl font-bold tracking-tight sm:text-4xl">{formatMoney(d.sales_total)}</p>
           <p className="text-sm text-white/80">
             {d.sales_count} sales
@@ -78,10 +78,14 @@ export default async function OwnerHomePage() {
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+        <div className="grid grid-cols-2 gap-2 text-sm font-semibold sm:text-base">
+          <Link href="/sell" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#006548] text-white"><ShoppingCart size={18}/> New sale</Link>
+          <Link href="/receive" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffcf62] text-ink"><PackagePlus size={18}/> Receive stock</Link>
+        </div>
+        <Suspense fallback={<Link href="/owner/stock">View stock</Link>}><Restock /></Suspense>
+        <div className="grid gap-3 sm:grid-cols-2">
           <Alert href="/owner/approvals" icon={ClipboardCheck} tone={waiting > 0 ? "accent" : "ok"} title={waiting > 0 ? `${waiting} waiting for you` : "Nothing waiting"} note={waiting > 0 ? [d.pending.requests && `${d.pending.requests} requests`, d.pending.deliveries && `${d.pending.deliveries} deliveries`, d.pending.cash_ups && `${d.pending.cash_ups} cash-ups`, d.pending.expenses && `${d.pending.expenses} expenses`].filter(Boolean).join(", ") : "Approvals"} />
           <Alert href="/owner/stock/missing" icon={SearchX} tone={(m?.missing_value ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.missing_value ?? 0)} missing stock`} note="Last 30 days, from stock counts" />
-          <Alert href={d.low_stock ? "/owner/stock?low=1" : "/owner/stock"} icon={PackageX} tone={d.low_stock > 0 ? "accent" : "ok"} title={`${d.low_stock} low stock`} note="Products to reorder" />
           <Alert href="/owner/money/cash-ups" icon={Wallet} tone={(m?.shortages ?? 0) > 0 ? "danger" : "ok"} title={`${formatMoney(m?.shortages ?? 0)} cash short`} note="Last 30 days" />
         </div>
       </div>

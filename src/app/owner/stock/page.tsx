@@ -20,12 +20,13 @@ export default async function StockPage({ searchParams }: PageProps<"/owner/stoc
   if (!products.length) {
     return (
       <section className="page-stack">
-        <h1 className="page-title">Stock</h1>
+        <h1 className="page-title">Inventory</h1>
         <StartInventory />
       </section>
     );
   }
 
+  const level = filters.out === "1" ? "out" : filters.low === "1" ? "low" : "all";
   const stockValue = products
     .filter((p) => p.is_active)
     .reduce((sum, p) => sum + p.stock_units * (costs.get(p.id) ?? 0), 0);
@@ -34,7 +35,7 @@ export default async function StockPage({ searchParams }: PageProps<"/owner/stoc
     <section className="rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 p-4 sm:px-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Stock</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Inventory</h1>
           <p className="text-sm text-zinc-500">Value at cost <strong className="ml-1 font-medium text-zinc-800">{formatMoney(stockValue)}</strong></p>
         </div>
         <div className="flex items-center gap-2 text-sm font-medium">
@@ -66,7 +67,7 @@ export default async function StockPage({ searchParams }: PageProps<"/owner/stoc
         </div>
       </div>
 
-      <StockList key={filters.low === "1" ? "low" : "all"} initialLowOnly={filters.low === "1"} products={products} categories={categories} lowStockDefault={settings.low_stock_default} />
+      <StockList key={level} initialLevel={level} products={products} categories={categories} lowStockDefault={settings.low_stock_default} />
     </section>
   );
 }

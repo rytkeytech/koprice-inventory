@@ -9,7 +9,8 @@ type Variant = "attendant" | "owner";
 
 // The "/owner" home tab is only active on exactly "/owner";
 // other tabs are active on their path and anything below it.
-function isActive(pathname: string, item: NavItem, rootHref: string) {
+function isActive(pathname: string, item: NavItem, rootHref: string): boolean {
+  if (item.href === "/owner/more") return !ownerNav.some(other => other !== item && isActive(pathname, other, rootHref));
   if (item.href === rootHref) return pathname === rootHref;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

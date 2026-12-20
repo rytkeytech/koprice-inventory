@@ -14,11 +14,12 @@ type Props = {
   onPick: (option: SellOptionView) => void;
   /** Show only the single-unit option (e.g. stock counts). */
   unitsOnly?: boolean;
+  browse?: boolean;
   placeholder?: string;
 };
 
 /** Search by name/brand/barcode or scan, then tap the unit or pack to add. */
-export function ProductPicker({ products, onPick, unitsOnly, placeholder = "Search or scan a product" }: Props) {
+export function ProductPicker({ products, onPick, unitsOnly, browse, placeholder = "Search or scan a product" }: Props) {
   const [query, setQuery] = useState("");
   const [scanning, setScanning] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -50,7 +51,7 @@ export function ProductPicker({ products, onPick, unitsOnly, placeholder = "Sear
   const q = query.trim().toLowerCase();
   const results = q
     ? products.filter((p) => p.name.toLowerCase().includes(q) || (p.brand ?? "").toLowerCase().includes(q) || p.barcode === q).slice(0, 15)
-    : [];
+    : browse ? products.slice(0, 15) : [];
 
   return (
     <div className="space-y-2">
@@ -93,8 +94,8 @@ export function ProductPicker({ products, onPick, unitsOnly, placeholder = "Sear
           {notice}
         </p>
       )}
-      {q && (
-        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
+      {(q || browse) && (
+        <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-card border border-line bg-card">
           {results.length === 0 && <li className="p-3 text-muted">No products match.</li>}
           {results.map((p) => (
             <li key={p.id} className="space-y-2 p-3">

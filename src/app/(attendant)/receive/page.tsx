@@ -34,7 +34,7 @@ export default async function ReceivePage({ searchParams }: PageProps<"/receive"
       : null;
     return (
       <section className="mx-auto max-w-2xl page-stack">
-        <h1 className="page-title">Add stock</h1>
+        <h1 className="page-title">Receive stock</h1>
         {user?.role !== "owner" ? (
           <p>Ask the owner to add or activate a product before recording a delivery.</p>
         ) : hidden?.data?.length ? (
@@ -48,7 +48,7 @@ export default async function ReceivePage({ searchParams }: PageProps<"/receive"
 
   return (
     <section className="mx-auto max-w-2xl page-stack">
-      <h1 className="page-title">Add stock</h1>
+      <h1 className="page-title">Receive stock</h1>
       <p className="text-muted">Enter only the quantity that arrived. Saving adds it to the stock already on hand.</p>
       {user?.role === "owner" && (
         <div className="flex justify-between font-semibold text-brand">

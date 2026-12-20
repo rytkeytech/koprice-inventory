@@ -38,7 +38,7 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
   const [uploading, setUploading] = useState(false);
   const [lines, setLines] = useState<Line[]>(() => {
     const product = products.find((p) => p.id === selected);
-    return product ? [{ option: optionsFor(product)[0], qty: 0, cost: "" }] : [];
+    return product ? [{ option: optionsFor(product)[0], qty: 1, cost: "" }] : [];
   });
   const [note, setNote] = useState("");
   const [error, setError] = useState<string>();
@@ -143,7 +143,7 @@ export function ReceiveForm({ costs, selected, products, suppliers: initialSuppl
     <fieldset disabled={saving} className="min-w-0 space-y-4">
       <div className="space-y-3 rounded-card border border-line bg-card p-4 sm:p-6">
         <h2 className="font-bold">Products to add</h2>
-        <ProductPicker products={products} onPick={add} />
+        <ProductPicker key={lines.length ? "editing" : "browse"} browse={!lines.length} products={products} onPick={add} />
         {lines.length > 0 && (
           <ul className="divide-y divide-line">
             {lines.map((l) => {
