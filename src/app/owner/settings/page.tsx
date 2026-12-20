@@ -42,7 +42,7 @@ export default function SettingsPage() {
           const Icon = item.icon;
           const content = (
             <>
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-bg text-brand">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-bg text-brand">
                 <Icon aria-hidden="true" className="size-5" />
               </span>
               <span className="min-w-0 flex-1">

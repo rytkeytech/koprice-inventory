@@ -41,7 +41,7 @@ export default async function OwnerHomePage() {
     <section className="space-y-6 tabular-nums [overflow-wrap:anywhere]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Today</h1>
+          <h1 className="page-title">Today</h1>
           <p className="text-muted">{formatDate(today)}</p>
         </div>
         <Link href="/owner/summary" className="flex h-11 items-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
@@ -55,9 +55,9 @@ export default async function OwnerHomePage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
-        <div className="flex flex-col justify-center rounded-card bg-brand-dark p-5 text-white shadow-sm sm:p-7">
+        <div className="flex flex-col justify-center rounded-card bg-ink p-5 text-white shadow-sm sm:p-7">
           <p className="text-white/80">Sales today</p>
-          <p className="my-1 text-3xl font-bold tracking-tight sm:text-4xl">{formatMoney(d.sales_total)}</p>
+          <p className="my-2 text-3xl font-bold tracking-tight sm:text-4xl">{formatMoney(d.sales_total)}</p>
           <p className="text-sm text-white/80">
             {d.sales_count} sales
             {change !== null && (

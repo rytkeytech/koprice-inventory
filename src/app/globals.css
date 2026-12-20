@@ -6,14 +6,14 @@
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: #087456;
-  --color-brand-dark: #07553f;
+  --color-brand-dark: #064b3e;
   --color-accent: #f59e0b;
-  --color-ink: #172d2b;
-  --color-muted: #526966;
-  --color-bg: #f6f9f9;
+  --color-ink: #18181b;
+  --color-muted: #52525b;
+  --color-bg: #f7f7f8;
   --color-card: #ffffff;
-  --color-line: #dfe9e7;
-  --color-input: #c3d4d1;
+  --color-line: #e4e4e7;
+  --color-input: #d4d4d8;
   --color-danger: #b91c1c;
   --color-warning: #9a5b00;
   --color-warning-bg: #fdf1dc;
@@ -21,8 +21,8 @@
   --color-info-bg: #e3edf8;
   --color-success-bg: #e3f6ef;
 
-  --radius-card: 18px;
-  --radius-control: 12px;
+  --radius-card: 12px;
+  --radius-control: 8px;
 }
 
 html {
@@ -52,16 +52,16 @@ body {
 
 @layer components {
   .page-title {
-    @apply text-2xl font-bold tracking-tight text-ink sm:text-3xl;
+    @apply text-xl font-semibold tracking-tight text-ink sm:text-2xl;
     overflow-wrap: anywhere;
   }
 
   .page-stack {
-    @apply space-y-5 sm:space-y-7;
+    @apply space-y-4 sm:space-y-5;
   }
 
   .rounded-card.bg-card {
-    box-shadow: 0 2px 5px rgb(14 56 48 / 4%), 0 8px 28px rgb(14 56 48 / 3%);
+    box-shadow: 0 1px 3px rgb(24 24 27 / 6%);
   }
 
   @media (hover: hover) {
@@ -105,4 +105,62 @@ a:has(> .link-pending) {
 
 @keyframes koprice-spin {
   to { transform: rotate(360deg); }
+}
+
+.shop-panel {
+  background: radial-gradient(ellipse at 100% 100%, #14785c, transparent 70%),
+    linear-gradient(125deg, #052f2b, #064b3e);
+}
+
+.light-logo .text-brand { color: white; }
+.light-logo .text-muted { color: #acf0d6; }
+
+
+@layer utilities {
+  :is(button, a).bg-brand.text-white {
+    background-color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  }
+
+  :is(button:enabled, a).bg-brand.text-white:hover {
+    background-color: #3f3f46;
+  }
+
+}
+
+@layer components {
+  main :is(input, select, textarea).border-input {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  main :is(input, select, textarea).border-input:focus {
+    border-color: var(--color-brand);
+  }
+
+  main table thead {
+    background: var(--color-bg);
+    border-block: 1px solid var(--color-line);
+    font-size: 0.8125rem;
+  }
+
+  main table th {
+    font-weight: 600;
+  }
+
+  main table tbody tr + tr {
+    border-top: 1px solid var(--color-line);
+  }
+
+  @media (hover: hover) {
+    main table tbody tr:hover,
+    main ul.divide-y > li:has(> a):hover {
+      background-color: var(--color-bg);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    main :is(ul.divide-y, table, .rounded-control, .rounded-card) {
+      font-size: 0.9375rem;
+    }
+  }
 }

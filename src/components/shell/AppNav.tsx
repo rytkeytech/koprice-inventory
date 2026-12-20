@@ -30,12 +30,12 @@ export function NavList({ variant, pathname }: { variant: Variant; pathname: str
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:left-0 md:right-auto md:w-24 md:border-t-0 md:border-r md:pb-0 md:overflow-y-auto md:pt-6 lg:w-56 lg:pt-0"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:left-0 md:right-auto md:bg-[#063e35] md:w-24 md:border-t-0 md:border-r md:pb-0 md:overflow-y-auto md:pt-6 lg:w-56 lg:pt-0"
     >
-      <div className="hidden h-16 items-center border-b border-line px-5 lg:flex">
-        <Logo size={34} />
+      <div className="hidden h-16 items-center border-b border-white/15 px-5 lg:flex">
+        <Logo className="light-logo" size={34} />
       </div>
-      <ul className="flex md:flex-col md:gap-2 md:px-2 lg:px-4 lg:pt-8">
+      <ul className="flex md:flex-col md:gap-1 md:px-2 lg:px-4 lg:pt-5">
         {items.map((item) => {
           const active = pathname !== null && isActive(pathname, item, rootHref);
           const Icon = item.icon;
@@ -44,8 +44,8 @@ export function NavList({ variant, pathname }: { variant: Variant; pathname: str
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition-colors md:rounded-control lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base ${
-                  active ? "text-brand md:bg-brand md:text-white" : "text-muted hover:text-brand md:hover:bg-success-bg"
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition-colors md:rounded-control lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm ${
+                  active ? "bg-success-bg text-brand md:bg-emerald-200 md:text-emerald-950" : "text-muted hover:text-brand md:text-emerald-50 md:hover:bg-white/10 md:hover:text-white"
                 }`}
               >
                 <Icon aria-hidden="true" className="size-6 lg:size-5" strokeWidth={active ? 2.4 : 2} />

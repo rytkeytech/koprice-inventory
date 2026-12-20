@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="page-title">Log in</h1>
-      <p className="mt-1 mb-5 text-muted">Use the email and password for your account.</p>
+      <h1 className="text-4xl font-bold tracking-tight">Welcome back</h1>
+      <p className="mt-2 mb-8 text-muted">Log in to manage sales and inventory.</p>
       {/* LoginForm reads ?error= from the URL, which needs a Suspense boundary. */}
       <Suspense>
         <LoginForm />

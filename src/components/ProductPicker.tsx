@@ -1,5 +1,7 @@
 "use client";
 
+import { ProductThumbnail } from "@/components/ProductThumbnail";
+
 import { Plus, ScanLine, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
@@ -96,8 +98,9 @@ export function ProductPicker({ products, onPick, unitsOnly, placeholder = "Sear
           {results.length === 0 && <li className="p-3 text-muted">No products match.</li>}
           {results.map((p) => (
             <li key={p.id} className="space-y-2 p-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">{p.name}</span>
+              <div className="flex items-center gap-3">
+                <ProductThumbnail product={p} />
+                <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{p.name}</span>
                 <span className="text-sm text-muted">{formatStock(p.stock_units, p.base_unit_name, p.packs)}</span>
               </div>
               <div className="flex flex-wrap gap-2">

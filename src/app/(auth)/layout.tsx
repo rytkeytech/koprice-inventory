@@ -1,13 +1,22 @@
 import { Logo } from "@/components/Logo";
+import { Storefront } from "./Storefront";
 
-// Centered card used by login, sign-up and password screens.
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-8 px-4 py-10 sm:px-6">
-      <div className="flex justify-center">
-        <Logo size={56} />
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-rows-1 bg-white lg:grid-cols-2">
+      <aside className="shop-panel flex flex-col justify-between overflow-hidden px-6 py-7 text-white lg:p-14 xl:p-20">
+        <Logo size={44} className="light-logo" />
+        <div className="mx-auto hidden w-full max-w-lg py-10 lg:block">
+          <h2 className="text-5xl leading-[1.08] font-semibold tracking-tight xl:text-6xl">
+            Your shop,<br /><span className="text-amber-300">at a glance.</span>
+          </h2>
+          <Storefront />
+        </div>
+        <p className="hidden text-sm font-medium text-emerald-100 lg:block">Koprice Enterprise · Esreso Ophilia, Ghana</p>
+      </aside>
+      <div className="mx-auto w-full max-w-[29rem] self-center px-6 py-10 sm:px-8">
+        {children}
       </div>
-      <div className="rounded-card border border-line bg-card p-6 sm:p-10">{children}</div>
     </main>
   );
 }

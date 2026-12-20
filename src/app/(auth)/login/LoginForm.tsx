@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
@@ -17,6 +18,7 @@ export function LoginForm() {
     <form action={action} className="space-y-5" noValidate>
       <Field
         label="Email"
+        placeholder="you@example.com"
         name="email"
         type="email"
         autoComplete="email"
@@ -26,13 +28,14 @@ export function LoginForm() {
       />
       <Field
         label="Password"
+        placeholder="Enter your password"
         name="password"
         type="password"
         autoComplete="current-password"
         required
       />
       <FormAlert error={state.error ?? linkError} />
-      <SubmitButton pendingText="Logging in…">Log in</SubmitButton>
+      <SubmitButton pendingText="Logging in…">Log in <ArrowRight aria-hidden="true" size={19} /></SubmitButton>
       <div className="flex flex-wrap justify-between gap-4 pt-1 text-sm font-semibold">
         <Link href="/forgot-password" className="text-brand underline-offset-4 hover:underline">
           Forgot password?

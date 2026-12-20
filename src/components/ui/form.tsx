@@ -52,7 +52,7 @@ export function SubmitButton({ children, pendingText, variant = "primary" }: Sub
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className={`flex h-14 w-full items-center justify-center gap-2 rounded-control text-base font-semibold shadow-sm transition disabled:opacity-70 ${colours}`}
+      className={`flex h-12 w-full items-center justify-center gap-2 rounded-control text-base font-semibold shadow-sm transition disabled:opacity-70 ${colours}`}
     >
       {pending && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
       {pending ? (pendingText ?? children) : children}

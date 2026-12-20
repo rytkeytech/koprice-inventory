@@ -1,14 +1,18 @@
 "use client";
 
+import { ProductThumbnail } from "@/components/ProductThumbnail";
+
 import { categoryScope } from "@/lib/category-tree";
 import { CategoryPicker } from "@/components/CategoryPicker";
 
 import Link from "@/components/shell/ActionLink";
-import { ImageOff, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDownUp, ChevronLeft, ChevronRight, ListFilter, Plus, Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import type { Category, Product } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/money";
 import { formatStock, isLowStock } from "@/lib/stock";
+
+const PAGE_SIZE = 20;
 
 type Props = {
   initialLowOnly: boolean;
@@ -24,9 +28,20 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
   const [availability, setAvailability] = useState(initialLowOnly ? "low" : "all");
   const [showHidden, setShowHidden] = useState(false);
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sort, setSort] = useState("default");
+  const [page, setPage] = useState(0);
+  const toolbar = useRef<HTMLDivElement>(null);
+  function changePage(next: number) {
+    setPage(next);
+    toolbar.current?.focus({ preventScroll: true });
+    toolbar.current?.scrollIntoView({ block: "start" });
+  }
+  const names = useMemo(() => new Map(categories.map(c => [c.id, c.name])), [categories]);
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return products.filter((p) => {
+    const matches = products.filter((p) => {
       if (!showHidden && !p.is_active) return false;
       if (scope && !scope.has(p.category_id ?? "")) return false;
       if (availability === "out" && p.stock_units > 0) return false;
@@ -39,105 +54,115 @@ export function StockList({ initialLowOnly, products, categories, lowStockDefaul
         p.packs.some((pk) => pk.barcode === q)
       );
     });
-  }, [products, query, scope, availability, showHidden, lowStockDefault]);
+    if (sort === "name") matches.sort((a,b) => a.name.localeCompare(b.name));
+    if (sort === "units") matches.sort((a,b) => a.stock_units - b.stock_units);
+    if (sort === "price") matches.sort((a,b) => b.retail_price - a.retail_price);
+    return matches;
+  }, [sort, products, query, scope, availability, showHidden, lowStockDefault]);
 
-  const lowCount = products.filter(
-    (p) => (showHidden || p.is_active) && isLowStock(p.stock_units, p.reorder_level, lowStockDefault),
-  ).length;
+  const counts = useMemo(() => {
+    const items = products.filter(p => showHidden || p.is_active);
+    return [
+      { id: "all", label: "All", count: items.length },
+      { id: "low", label: "Low", count: items.filter(p => isLowStock(p.stock_units, p.reorder_level, lowStockDefault)).length },
+      { id: "out", label: "Out of stock", count: items.filter(p => p.stock_units <= 0).length },
+    ];
+  }, [products, showHidden, lowStockDefault]);
 
+  const start = Math.min(page, Math.max(0, Math.ceil(visible.length / PAGE_SIZE) - 1)) * PAGE_SIZE;
+  const controls = "flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 px-3 font-medium shadow-xs hover:bg-zinc-50";
+  const columns = "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] sm:items-center sm:gap-3";
   return (
-    <div className="space-y-3">
-      <label className="relative block">
-        <span className="sr-only">Search products</span>
-        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, brand or barcode"
-          className="h-12 w-full rounded-control border border-input bg-card pr-3 pl-10 text-base"
-        />
-      </label>
-
-      <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} filter />
-
-      <div className="flex flex-wrap gap-4 text-sm">
-        <div role="group" aria-label="Filter by stock level" className="flex flex-wrap gap-2">
-          <Chip active={availability === "all"} onClick={() => setAvailability("all")}>All stock</Chip>
-          <Chip active={availability === "low"} onClick={() => setAvailability("low")}>Low ({lowCount})</Chip>
-          <Chip active={availability === "out"} onClick={() => setAvailability("out")}>
-            Out of stock ({products.filter((p) => (showHidden || p.is_active) && p.stock_units <= 0).length})
-          </Chip>
+    <div ref={toolbar} tabIndex={-1} className="scroll-mt-16 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 px-3 py-3 sm:px-6">
+        <div role="group" aria-label="Stock level" className="flex gap-1">
+          {counts.map(({ id, label, count }) => (
+            <button key={id} aria-pressed={availability === id}
+              onClick={() => { setAvailability(id); setPage(0); }}
+              className="flex min-h-10 items-center gap-1 rounded-lg px-2 font-medium text-zinc-600 hover:bg-zinc-50 aria-pressed:bg-zinc-100 aria-pressed:text-zinc-950">
+              {label} <span className="text-xs text-zinc-500">{count}</span>
+            </button>
+          ))}
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-muted">
-          <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} className="size-5 accent-brand" />
-          Show hidden products
-        </label>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 max-sm:mt-2 max-sm:basis-full">
+          <label className="relative min-w-0 flex-1 sm:max-w-72">
+            <Search aria-hidden className="absolute top-3 left-3 size-4 text-zinc-500" />
+            <input type="search" aria-label="Search by name, brand or barcode" placeholder="Search"
+              value={query} onChange={e => { setQuery(e.target.value); setPage(0); }}
+              className="h-10 w-full rounded-lg border border-zinc-200 pr-2 pl-9 text-base shadow-xs sm:text-sm" />
+          </label>
+          <button aria-expanded={filtersOpen} aria-label="Filters" onClick={() => setFiltersOpen(!filtersOpen)}
+            className={controls + (categoryId || showHidden ? " bg-success-bg text-brand" : "")}>
+            <ListFilter size={16} /><span className="hidden lg:inline">Filters</span>
+          </button>
+          <label className={controls + " relative focus-within:ring-2"}>
+            <ArrowDownUp size={16} /><span className="hidden lg:inline">{sort === "default" ? "Sort" : sort === "units" ? "Stock ↑" : sort === "name" ? "A–Z" : "Price ↓"}</span>
+            <select aria-label="Sort products" className="absolute inset-0 w-full cursor-pointer opacity-0"
+              value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}>
+              <option value="default">Default order</option>
+              <option value="name">Name A–Z</option>
+              <option value="units">Fewest units first</option>
+              <option value="price">Highest price first</option>
+            </select>
+          </label>
+        </div>
       </div>
-
-      {visible.length === 0 ? (
-        <p className="rounded-card border border-dashed border-input bg-card p-6 text-center text-muted">
-          {products.length === 0 ? "No products yet. Add one or import from Excel." : "No products match."}
-        </p>
-      ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
-          {visible.map((p) => {
-            const low = isLowStock(p.stock_units, p.reorder_level, lowStockDefault);
-            return (
-              <li key={p.id} className="flex flex-wrap items-center [content-visibility:auto] [contain-intrinsic-size:auto_80px]">
-                <Link prefetch={false} href={`/owner/stock/${p.id}`} className="flex min-w-0 flex-[1_1_17rem] items-center gap-3 px-3 py-3 hover:bg-bg">
-                  {p.photo_url ? (
-                    // Product photos are small, pre-compressed files from Supabase Storage.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.photo_url} alt="" className="size-12 shrink-0 rounded-control object-cover" loading="lazy" />
-                  ) : (
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-bg text-muted">
-                      <ImageOff aria-hidden="true" className="size-5" />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-ink">
-                      {p.name}
-                      {!p.is_active && <span className="ml-2 text-sm font-normal text-muted">(hidden)</span>}
-                    </span>
-                    <span className={`block text-sm ${low ? "font-semibold text-danger" : "text-muted"}`}>
-                      {formatStock(p.stock_units, p.base_unit_name, p.packs)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block font-bold text-ink">{formatMoney(p.retail_price)}</span>
-                    {low && (
-                      <span className="mt-0.5 inline-block rounded-full bg-danger/10 px-2 py-0.5 text-xs font-bold text-danger">
-                        {p.stock_units <= 0 ? "Out of stock" : "Low stock"}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-                {p.is_active && (
-                  <Link prefetch={false} href={`/receive?product=${p.id}`} aria-label={`Add stock for ${p.name}`} className="mx-3 my-1 flex min-h-11 items-center rounded-control bg-success-bg px-3 text-sm font-bold text-brand">
-                    + Add stock
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      {filtersOpen && (
+        <div className="grid items-end gap-3 px-4 pb-4 sm:grid-cols-[1fr_auto] sm:px-6">
+          <CategoryPicker categories={categories} value={categoryId} onChange={id => { setCategoryId(id); setPage(0); }} filter />
+          <label className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" checked={showHidden} onChange={e => { setShowHidden(e.target.checked); setPage(0); }} className="size-4 accent-brand" />
+            Show hidden products
+          </label>
+        </div>
       )}
+      <div className="hidden border-y border-zinc-200 bg-zinc-50 py-2.5 pr-20 pl-6 text-xs font-medium text-zinc-600 sm:block">
+        <div className={columns}><span>Product</span><span>In stock</span><span>Retail price</span><span>Status</span></div>
+      </div>
+      <ul className="divide-y divide-zinc-100 max-sm:border-t max-sm:border-zinc-200">
+        {visible.slice(start, start + PAGE_SIZE).map(p => {
+          const out = p.stock_units <= 0;
+          const low = isLowStock(p.stock_units, p.reorder_level, lowStockDefault);
+          const category = names.get(p.category_id ?? "");
+          const units = formatStock(p.stock_units, p.base_unit_name, p.packs);
+          return (
+            <li key={p.id} className="flex items-center gap-2 px-3 hover:bg-zinc-50 sm:gap-4 sm:px-6">
+              <Link prefetch={false} href={`/owner/stock/${p.id}`}
+                className={columns + " grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-2 py-3 [overflow-wrap:anywhere]"}>
+                <span className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+                  <ProductThumbnail product={p} />
+                  <span className="min-w-0">
+                    <span className="block font-medium">{p.name}{!p.is_active && " (hidden)"}</span>
+                    <span className="block truncate text-xs text-zinc-500">{[category, p.brand || p.barcode].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </span>
+                <span className="text-zinc-600">{units}</span>
+                <span className="font-medium">{formatMoney(p.retail_price)}</span>
+                <span className="max-sm:col-span-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-xs font-medium">
+                    <span className={"size-2 rounded-full " + (out ? "bg-rose-500" : low ? "bg-amber-500" : "bg-emerald-500")} />
+                    {out ? "Out of stock" : low ? "Low stock" : "In stock"}
+                  </span>
+                </span>
+              </Link>
+              <div className="w-10 shrink-0">
+                {p.is_active && <Link prefetch={false} href={`/receive?product=${p.id}`} title="Add stock" aria-label={`Add stock for ${p.name}`}
+                  className="grid size-10 place-items-center rounded-lg border border-zinc-200 bg-white hover:border-brand hover:text-brand">
+                  <Plus size={17} />
+                </Link>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {!visible.length && <p className="p-8 text-center text-zinc-500">No products match.</p>}
+      <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-4 py-3 sm:px-6">
+        <span aria-live="polite">{visible.length ? start + 1 : 0}–{Math.min(start + PAGE_SIZE, visible.length)} of {visible.length} products</span>
+        <div className="flex gap-2">
+          <button className={controls + " disabled:opacity-40"} aria-label="Previous page" disabled={!start} onClick={() => changePage(start / PAGE_SIZE - 1)}><ChevronLeft size={16} /></button>
+          <button className={controls + " disabled:opacity-40"} aria-label="Next page" disabled={start + PAGE_SIZE >= visible.length} onClick={() => changePage(start / PAGE_SIZE + 1)}><ChevronRight size={16} /></button>
+        </div>
+      </div>
     </div>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap ${
-        active ? "bg-brand text-white" : "border border-input bg-card text-ink"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

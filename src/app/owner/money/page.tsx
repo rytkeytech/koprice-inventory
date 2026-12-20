@@ -22,7 +22,7 @@ export default async function MoneyPage() {
 
       <div className="rounded-card border border-line bg-card p-4 sm:p-6">
         <p className="text-muted">Money owed to the shop</p>
-        <p className="text-3xl font-extrabold text-ink">{formatMoney(owed)}</p>
+        <p className="text-2xl font-semibold tracking-tight text-ink">{formatMoney(owed)}</p>
         <p className="text-sm text-muted">
           {debtors.data?.length ?? 0} customers
           {overdue > 0 && <span className="font-semibold text-danger"> · {overdue} owing over 30 days</span>}
@@ -43,7 +43,7 @@ function Item({ href, icon: Icon, label, note, badge }: { href: string; icon: Lu
   return (
     <li>
       <Link href={href} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-bg">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-bg text-brand">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-bg text-brand">
           <Icon aria-hidden="true" className="size-5" />
         </span>
         <span className="min-w-0 flex-1">

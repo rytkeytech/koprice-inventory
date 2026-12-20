@@ -1,9 +1,11 @@
 "use client";
 
+import { ProductThumbnail } from "@/components/ProductThumbnail";
+
 import { categoryScope } from "@/lib/category-tree";
 import { CategoryPicker } from "@/components/CategoryPicker";
 
-import { ImageOff, Minus, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
+import { Minus, Plus, ScanLine, Search, Trash2, X } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import type { Category, Product } from "@/lib/catalogue";
@@ -244,8 +246,9 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
             {results.length === 0 && <li className="p-4 text-muted">No products match &quot;{query}&quot;.</li>}
             {results.map((p) => (
               <li key={p.id} className="space-y-2 p-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold">{p.name}</span>
+                <div className="flex items-center gap-3">
+                  <ProductThumbnail product={p} />
+                  <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{p.name}</span>
                   <span className={`text-sm ${p.stock_units > 0 ? "text-muted" : "font-semibold text-danger"}`}>
                     {p.stock_units > 0 ? formatStock(p.stock_units, p.base_unit_name, p.packs) : "Out of stock"}
                   </span>
@@ -303,14 +306,7 @@ export function SellScreen({ staff, day, products: catalogue, categories, custom
                     onClick={() => add(optionByKey.get(`${p.id}:unit`)!)}
                     className="flex flex-col overflow-hidden rounded-control border border-line bg-card text-left hover:border-brand disabled:opacity-40"
                   >
-                    {p.photo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.photo_url} alt="" className="h-20 w-full object-cover" loading="lazy" />
-                    ) : (
-                      <span className="flex h-20 items-center justify-center bg-bg text-muted">
-                        <ImageOff aria-hidden="true" className="size-5" />
-                      </span>
-                    )}
+                    <ProductThumbnail product={p} wide />
                     <span className="p-2">
                       <span className="line-clamp-2 text-sm leading-tight font-semibold">{p.name}</span>
                       <span className="block font-bold text-brand">{formatMoney(priceOf(optionByKey.get(`${p.id}:unit`)!, mode, 1))}</span>
